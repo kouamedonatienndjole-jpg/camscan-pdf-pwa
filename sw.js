@@ -1,4 +1,4 @@
-const CACHE_NAME = 'camscan-pdf-v5';
+const CACHE_NAME = 'camscan-pdf-v6';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -34,6 +34,28 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isHtmlNav =
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('/index.html');
+
+  if (isHtmlNav) {
+    // Network-First for HTML so PWA updates appear immediately when online
+    event.respondWith(
+      fetch(req)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match('./index.html').then((r) => r || caches.match(req)))
+    );
+    return;
+  }
+
+  // Cache-First for static assets (icons, manifest)
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

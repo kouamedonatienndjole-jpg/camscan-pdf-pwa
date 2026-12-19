@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="CamScan PDF : numérisez vos copies en lots par classe avec caméra plein écran, convertissez en PDF léger et envoyez sur Google Drive." />
-  <meta name="theme-color" content="#0d9488" />
+  <meta name="description" content="CamScan PDF : numérisez vos copies en lots par classe avec caméra plein écran, jauge 10 Mo, sauvegarde anti-perte et envoi Drive/Gmail." />
+  <meta name="theme-color" content="#f97316" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -15,41 +15,33 @@
   <title>CamScan PDF — Accueil &amp; Scanner de copies</title>
   <style>
     :root {
-      --bg: #f4f8fb;
-      --bg-accent: linear-gradient(160deg, #eefaf8 0%, #f4f8fb 48%, #fef9ee 100%);
+      --bg: #fffbf2;
+      --bg-accent: linear-gradient(160deg, #fff7e6 0%, #fffdf7 52%, #fff1e6 100%);
       --card: #ffffff;
-      --border: #e2e8f0;
-      --fg: #0f172a;
-      --muted: #475569;
-      --primary: #0d9488;
-      --primary-hover: #0f766e;
-      --primary-soft: #ccfbf1;
+      --border: #f1e4d1;
+      --fg: #1c1917;
+      --muted: #57534e;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-soft: #ffedd5;
       --primary-fg: #ffffff;
-      --blue: #0284c7;
-      --blue-soft: #e0f2fe;
-      --amber: #d97706;
-      --amber-soft: #fef3c7;
-      --coral: #e11d48;
-      --coral-soft: #ffe4e6;
-      --emerald: #059669;
-      --emerald-soft: #d1fae5;
-      --indigo: #2563eb;
-      --indigo-soft: #dbeafe;
-      --secondary: #f1f5f9;
-      --secondary-fg: #1e293b;
+      --gold: #f59e0b;
+      --gold-soft: #fef3c7;
+      --secondary: #fef7ed;
+      --secondary-fg: #292524;
       --success: #15803d;
       --success-bg: #dcfce7;
       --success-border: #86efac;
       --warning: #b45309;
       --warning-bg: #fef3c7;
-      --error: #b91c1c;
+      --warning-border: #fcd34d;
+      --error: #dc2626;
       --error-bg: #fee2e2;
       --error-border: #fca5a5;
-      --link: #0d9488;
-      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 8px 22px rgba(15, 23, 42, 0.07);
-      --radius: 16px;
-      --radius-sm: 10px;
+      --link: #c2410c;
+      --shadow-sm: 0 2px 8px rgba(234, 88, 12, 0.06);
+      --shadow-md: 0 10px 24px rgba(234, 88, 12, 0.11);
+      --radius: 18px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -58,6 +50,8 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
+      /* Prevent accidental pull-to-refresh on Android Chrome / PWA */
+      overscroll-behavior-y: contain;
     }
 
     body {
@@ -68,21 +62,14 @@
       font-size: 14px;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
     }
 
-    .container {
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 14px 14px 20px;
-    }
-    @media (min-width: 640px) {
-      .container { padding: 22px 24px 28px; }
-    }
-
+    .container { max-width: 1040px; margin: 0 auto; padding: 14px 14px 20px; }
+    @media (min-width: 640px) { .container { padding: 20px 24px 28px; } }
     .hidden { display: none !important; }
 
-    /* Top App Bar */
+    /* Top App Bar (Clean, minimal) */
     .topbar {
       display: flex;
       align-items: center;
@@ -90,967 +77,445 @@
       gap: 10px;
       padding: 10px 14px;
       margin-bottom: 16px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: 16px;
       box-shadow: var(--shadow-sm);
       position: sticky;
-      top: 10px;
+      top: 8px;
       z-index: 30;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      cursor: pointer;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; }
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.28);
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+      color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.32);
     }
-    .brand h1 { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -0.02em; color: var(--fg); }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
     .brand p { margin: 1px 0 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
-    /* Bottom Navigation Bar (Mobile-friendly big tabs) */
+    /* Bottom Navigation Bar (The single navigation menu — no duplicates on Home!) */
     .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 40;
-      background: rgba(255, 255, 255, 0.96);
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
-      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 -4px 18px rgba(234, 88, 12, 0.08);
     }
-    .bottom-nav-inner {
-      max-width: 680px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
+    .bottom-nav-inner { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .nav-tab {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 7px 4px;
-      border-radius: 12px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 7px 4px; border-radius: 12px; border: none; background: transparent;
+      color: var(--muted); font-size: 12px; font-weight: 650; cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease;
     }
-    .nav-tab.active {
-      background: var(--primary-soft);
-      color: var(--primary-hover);
-    }
+    .nav-tab.active { background: var(--primary-soft); color: var(--primary); }
     .nav-badge {
-      position: absolute;
-      top: 3px;
-      right: calc(50% - 22px);
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: var(--coral);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      position: absolute; top: 2px; right: calc(50% - 22px); min-width: 18px; height: 18px;
+      padding: 0 5px; border-radius: 999px; background: #dc2626; color: #ffffff;
+      font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
       font-variant-numeric: tabular-nums;
     }
 
     /* ============================================================
-       HOME VIEW — Bright, Colorful, Welcoming Landing Page
+       HOME VIEW — Vibrant Solar Yellow / Orange, Clean & Simple
        ============================================================ */
     .home-hero {
-      background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+      background: linear-gradient(135deg, #ea580c 0%, #f97316 48%, #fbbf24 100%);
       color: #ffffff;
-      border-radius: 22px;
-      padding: 22px 20px;
-      box-shadow: 0 12px 28px rgba(13, 148, 136, 0.22);
-      margin-bottom: 18px;
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 14px 32px rgba(234, 88, 12, 0.28);
+      margin-bottom: 20px;
       position: relative;
       overflow: hidden;
+    }
+    .home-hero::before {
+      content: "";
+      position: absolute;
+      right: -35px; top: -40px;
+      width: 180px; height: 180px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      pointer-events: none;
     }
     .home-hero::after {
       content: "";
       position: absolute;
-      right: -36px;
-      top: -36px;
-      width: 170px;
-      height: 170px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.12);
+      left: -30px; bottom: -55px;
+      width: 140px; height: 140px; border-radius: 50%;
+      background: rgba(254, 240, 138, 0.22);
       pointer-events: none;
     }
-    .home-hero-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: relative;
-      z-index: 1;
+    .home-hero-content { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; }
+    .home-greeting { margin: 0; font-size: 24px; font-weight: 850; letter-spacing: -0.02em; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+    .home-subtitle { margin: 4px 0 0; font-size: 14px; color: rgba(255, 255, 255, 0.96); max-width: 520px; font-weight: 500; }
+    .home-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 2px; }
+    .hero-cta-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 13px 22px; border-radius: 14px; border: none;
+      background: #ffffff; color: #c2410c;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(124, 45, 18, 0.22);
+      transition: transform 0.13s ease;
     }
-    .home-greeting {
-      margin: 0 0 4px;
-      font-size: 22px;
-      font-weight: 750;
-      letter-spacing: -0.02em;
-    }
-    .home-subtitle {
-      margin: 0;
-      font-size: 14px;
-      color: rgba(255, 255, 255, 0.92);
-      max-width: 540px;
-    }
-    .home-stats-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-      position: relative;
-      z-index: 1;
-    }
+    .hero-cta-btn:active { transform: scale(0.97); }
     .hero-stat-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(6px);
-      font-size: 12px;
-      font-weight: 600;
-      color: #ffffff;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px; border-radius: 999px;
+      background: rgba(124, 45, 18, 0.22); backdrop-filter: blur(6px);
+      font-size: 12px; font-weight: 700; color: #ffffff;
     }
 
-    /* Resume active lot banner on Home */
+    /* Resume Saved Draft Banner */
     .resume-banner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-      border-radius: 16px;
-      background: #fffbeb;
-      border: 1.5px solid #fcd34d;
-      box-shadow: var(--shadow-sm);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 16px; margin-bottom: 18px; border-radius: 16px;
+      background: #fef3c7; border: 2px solid #f59e0b; box-shadow: var(--shadow-sm);
     }
     .resume-banner-text strong { display: block; font-size: 14px; color: #92400e; }
     .resume-banner-text span { font-size: 12px; color: #b45309; }
 
-    /* Big Home Navigation Cards */
-    .home-big-tabs {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-    @media (min-width: 680px) {
-      .home-big-tabs { grid-template-columns: 1.35fr 1fr 1fr; }
-    }
-
-    .big-tab-card {
-      text-align: left;
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      background: var(--card);
-      box-shadow: var(--shadow-md);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      min-height: 152px;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-    }
-    .big-tab-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1); }
-    .big-tab-card:active { transform: scale(0.985); }
-
-    .big-tab-card.tone-teal {
-      background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 100%);
-      border-color: #99f6e4;
-    }
-    .big-tab-card.tone-blue {
-      background: linear-gradient(145deg, #ffffff 0%, #eff6ff 100%);
-      border-color: #bae6fd;
-    }
-    .big-tab-card.tone-amber {
-      background: linear-gradient(145deg, #ffffff 0%, #fffbeb 100%);
-      border-color: #fde68a;
-    }
-
-    .big-tab-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .big-tab-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .tone-teal .big-tab-icon { background: #0d9488; color: #ffffff; box-shadow: 0 6px 14px rgba(13, 148, 136, 0.25); }
-    .tone-blue .big-tab-icon { background: #0284c7; color: #ffffff; box-shadow: 0 6px 14px rgba(2, 132, 199, 0.25); }
-    .tone-amber .big-tab-icon { background: #d97706; color: #ffffff; box-shadow: 0 6px 14px rgba(217, 119, 6, 0.25); }
-
-    .big-tab-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-    .tone-teal .big-tab-pill { background: var(--primary-soft); color: var(--primary-hover); }
-    .tone-blue .big-tab-pill { background: var(--blue-soft); color: #0369a1; }
-    .tone-amber .big-tab-pill { background: var(--amber-soft); color: #b45309; }
-
-    .big-tab-title { margin: 0; font-size: 18px; font-weight: 750; color: var(--fg); letter-spacing: -0.01em; }
-    .big-tab-desc { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
-    .big-tab-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .tone-teal .big-tab-cta { color: #0f766e; }
-    .tone-blue .big-tab-cta { color: #0369a1; }
-    .tone-amber .big-tab-cta { color: #b45309; }
-
-    /* Quick Class Shortcuts Grid on Home */
+    /* Quick 6 Classes Grid (Vibrant, joyful, zero clutter) */
     .section-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin: 0 0 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px;
     }
-    .section-heading h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 750;
-      color: var(--fg);
-    }
+    .section-heading h2 { margin: 0; font-size: 16px; font-weight: 800; color: var(--fg); }
     .section-heading span { font-size: 12px; color: var(--muted); }
 
     .class-shortcuts-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
     }
     @media (min-width: 640px) {
-      .class-shortcuts-grid { grid-template-columns: repeat(3, 1fr); }
+      .class-shortcuts-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
     }
 
     .class-tile {
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 15px 14px;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 15px;
       background: var(--card);
       box-shadow: var(--shadow-sm);
       text-align: left;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      display: flex; flex-direction: column; gap: 10px;
       transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
     .class-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-    .class-tile:active { transform: scale(0.98); }
-
-    .class-tile-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .class-tile-name {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--fg);
-      letter-spacing: -0.02em;
-    }
+    .class-tile:active { transform: scale(0.975); }
+    .class-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .class-tile-name { font-size: 18px; font-weight: 850; color: var(--fg); letter-spacing: -0.02em; }
     .class-tile-lot {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      color: #ffffff; font-variant-numeric: tabular-nums;
     }
-    .class-tile-eval {
-      font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .class-tile-c0 { border-color: #99f6e4; background: linear-gradient(155deg, #ffffff 0%, #f0fdfa 100%); }
-    .class-tile-c0 .class-tile-lot { background: #ccfbf1; color: #0f766e; }
-    .class-tile-c1 { border-color: #bae6fd; background: linear-gradient(155deg, #ffffff 0%, #f0f9ff 100%); }
-    .class-tile-c1 .class-tile-lot { background: #e0f2fe; color: #0369a1; }
-    .class-tile-c2 { border-color: #bfdbfe; background: linear-gradient(155deg, #ffffff 0%, #eff6ff 100%); }
-    .class-tile-c2 .class-tile-lot { background: #dbeafe; color: #1d4ed8; }
-    .class-tile-c3 { border-color: #bbf7d0; background: linear-gradient(155deg, #ffffff 0%, #f0fdf4 100%); }
-    .class-tile-c3 .class-tile-lot { background: #dcfce7; color: #15803d; }
-    .class-tile-c4 { border-color: #fde68a; background: linear-gradient(155deg, #ffffff 0%, #fffbeb 100%); }
-    .class-tile-c4 .class-tile-lot { background: #fef3c7; color: #b45309; }
-    .class-tile-c5 { border-color: #fecdd3; background: linear-gradient(155deg, #ffffff 0%, #fff1f2 100%); }
-    .class-tile-c5 .class-tile-lot { background: #ffe4e6; color: #be123c; }
+    .class-tile-eval { font-size: 12px; font-weight: 550; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .class-tile-c0 { border-color: #fdba74; background: linear-gradient(150deg, #ffffff 0%, #fff7ed 100%); }
+    .class-tile-c0 .class-tile-lot { background: #ea580c; }
+    .class-tile-c1 { border-color: #fcd34d; background: linear-gradient(150deg, #ffffff 0%, #fffbeb 100%); }
+    .class-tile-c1 .class-tile-lot { background: #d97706; }
+    .class-tile-c2 { border-color: #fda4af; background: linear-gradient(150deg, #ffffff 0%, #fff1f2 100%); }
+    .class-tile-c2 .class-tile-lot { background: #e11d48; }
+    .class-tile-c3 { border-color: #6ee7b7; background: linear-gradient(150deg, #ffffff 0%, #ecfdf5 100%); }
+    .class-tile-c3 .class-tile-lot { background: #059669; }
+    .class-tile-c4 { border-color: #7dd3fc; background: linear-gradient(150deg, #ffffff 0%, #f0f9ff 100%); }
+    .class-tile-c4 .class-tile-lot { background: #0284c7; }
+    .class-tile-c5 { border-color: #fde047; background: linear-gradient(150deg, #ffffff 0%, #fefce8 100%); }
+    .class-tile-c5 .class-tile-lot { background: #ca8a04; }
 
     /* ============================================================
-       CARDS, WORKSPACE & BUTTONS
+       WORKSPACE, SIZE METER, SESSION TRACKER & BUTTONS
        ============================================================ */
-    .view-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .view-title { margin: 0; font-size: 18px; font-weight: 750; color: var(--fg); }
+    .view-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .view-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--fg); }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
     .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 11px 16px;
-      border-bottom: 1px solid var(--border);
-      background: #fafcff;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 11px 16px; border-bottom: 1px solid var(--border); background: #fffdf9;
     }
-    .card-title {
-      margin: 0;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
+    .card-title { margin: 0; font-size: 12px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
     .card-body { padding: 15px 16px; }
 
-    .scan-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      align-items: start;
-      margin-top: 14px;
-    }
-    @media (min-width: 900px) {
-      .scan-layout { grid-template-columns: 1.15fr 1fr; }
-    }
+    .scan-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; margin-top: 14px; }
+    @media (min-width: 900px) { .scan-layout { grid-template-columns: 1.15fr 1fr; } }
 
     /* Lot Settings Panel */
-    .lot-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      align-items: end;
-    }
-    @media (min-width: 720px) {
-      .lot-grid { grid-template-columns: 1.1fr 1.4fr 1.4fr; }
-    }
+    .lot-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: end; }
+    @media (min-width: 720px) { .lot-grid { grid-template-columns: 1.1fr 1.4fr 1.4fr; } }
     .lot-counter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .lot-stepper {
-      display: inline-flex;
-      align-items: center;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      background: #ffffff;
-      overflow: hidden;
-    }
-    .lot-stepper button {
-      border: none;
-      background: var(--secondary);
-      color: var(--fg);
-      width: 38px;
-      height: 38px;
-      font-size: 18px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .lot-stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--border); border-radius: 10px; background: #ffffff; overflow: hidden; }
+    .lot-stepper button { border: none; background: var(--secondary); color: var(--fg); width: 38px; height: 38px; font-size: 18px; font-weight: 700; cursor: pointer; }
     .lot-stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
-    .lot-stepper-val {
-      min-width: 72px;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 750;
-      padding: 0 8px;
-      font-variant-numeric: tabular-nums;
-    }
+    .lot-stepper-val { min-width: 72px; text-align: center; font-size: 14px; font-weight: 800; padding: 0 8px; font-variant-numeric: tabular-nums; }
     .lot-footer-bar {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;
     }
     .lot-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--secondary);
-      border: 1px solid var(--border);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+      background: var(--secondary); border: 1px solid var(--border); font-weight: 700; font-variant-numeric: tabular-nums;
     }
-    .lot-pill.ready {
-      background: var(--success-bg);
-      border-color: var(--success-border);
-      color: var(--success);
-    }
+    .lot-pill.ready { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
     .lot-filename-preview {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      color: var(--fg);
-      background: var(--bg);
-      padding: 4px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      word-break: break-all;
+      font-size: 12px; color: var(--fg); background: var(--bg); padding: 4px 8px;
+      border-radius: 6px; border: 1px solid var(--border); word-break: break-all;
     }
+
+    /* 10 Mo Size Meter Gauge (Green <= 8.5 Mo, Orange 8.5-9.0 Mo, Red >= 9.0 Mo) */
+    .size-meter-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fffdf9;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .size-meter-box.warn { background: #fffbeb; border-color: #f59e0b; }
+    .size-meter-box.danger { background: #fef2f2; border-color: #ef4444; }
+    .size-meter-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
+    .size-meter-label { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--success); }
+    .size-meter-box.warn .size-meter-label { color: #b45309; }
+    .size-meter-box.danger .size-meter-label { color: #dc2626; }
+    .size-meter-track { height: 9px; border-radius: 999px; background: #e7e5e4; overflow: hidden; position: relative; }
+    .size-meter-mark { position: absolute; top: 0; bottom: 0; left: 85%; width: 2px; background: rgba(180, 83, 9, 0.55); z-index: 2; }
+    .size-meter-fill { height: 100%; width: 0%; background: #16a34a; border-radius: 999px; transition: width 0.2s ease, background 0.2s ease; }
+    .size-meter-box.warn .size-meter-fill { background: #f59e0b; }
+    .size-meter-box.danger .size-meter-fill { background: #dc2626; }
+    .size-warning-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: #b45309; }
+    .size-meter-box.danger .size-warning-bar { color: #b91c1c; }
+
+    /* Session Tracker (Sent Lots for Current Class + Eval) */
+    .session-tracker {
+      margin-top: 12px; padding: 10px 12px; border-radius: 12px;
+      background: #f0fdf4; border: 1px solid #bbf7d0; display: flex; flex-direction: column; gap: 7px;
+    }
+    .session-tracker-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
+    .session-status-pill { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #fef3c7; color: #b45309; }
+    .session-status-pill.done { background: #16a34a; color: #ffffff; }
+    .session-lots-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .session-lot-chip {
+      padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 650;
+      background: #ffffff; border: 1px solid #86efac; color: #15803d;
+    }
+    .session-lot-chip.final { background: #15803d; border-color: #15803d; color: #ffffff; }
+
+    /* Finalize Evaluation / Gmail Trigger Box */
+    .finalize-box {
+      padding: 11px 12px; border-radius: 12px; background: #fffbeb; border: 1.5px solid #fcd34d;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .finalize-checkbox { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; font-weight: 650; color: #92400e; cursor: pointer; user-select: none; }
+    .finalize-checkbox input { margin-top: 2px; width: 16px; height: 16px; accent-color: #ea580c; flex-shrink: 0; }
 
     /* Buttons & Inputs */
     button, select, input, textarea { font-family: inherit; font-size: 13px; }
-
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 10px 15px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      border: 1.5px solid transparent;
-      cursor: pointer;
-      text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 15px; border-radius: 11px; font-size: 13px; font-weight: 650;
+      border: 1.5px solid transparent; cursor: pointer; text-decoration: none;
       transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease;
     }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn:not(:disabled):active { transform: scale(0.98); }
     .btn-primary {
-      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff; box-shadow: 0 5px 14px rgba(234, 88, 12, 0.25);
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #ffffff; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
       color: #ffffff;
-      font-weight: 650;
-      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.22);
     }
-    .btn-primary:not(:disabled):hover { opacity: 0.94; }
-    .btn-blue {
-      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-      color: #ffffff;
-      font-weight: 650;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
-    }
-    .btn-secondary {
-      background: var(--secondary);
-      color: var(--secondary-fg);
-      border-color: var(--border);
-    }
-    .btn-secondary:not(:disabled):hover { background: #e2e8f0; }
-    .btn-outline {
-      background: #ffffff;
-      color: var(--fg);
-      border-color: var(--border);
-    }
-    .btn-outline:not(:disabled):hover { background: var(--secondary); }
+    .btn-secondary { background: var(--secondary); color: var(--secondary-fg); border-color: var(--border); }
+    .btn-outline { background: #ffffff; color: var(--fg); border-color: var(--border); }
     .btn-sm { padding: 7px 11px; border-radius: 8px; font-size: 12px; }
-    .btn-lg { padding: 13px 18px; font-size: 14px; width: 100%; border-radius: 12px; }
-    .btn-icon {
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 13px;
-    }
-    .btn-icon:not(:disabled):hover { color: var(--fg); background: var(--secondary); }
+    .btn-lg { padding: 13px 18px; font-size: 14px; width: 100%; border-radius: 13px; }
+    .btn-icon { padding: 6px 8px; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-size: 13px; }
     .btn-icon.danger { color: var(--error); }
 
-    .link-btn {
-      background: none;
-      border: none;
-      padding: 0;
-      color: var(--link);
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-    }
+    .link-btn { background: none; border: none; padding: 0; color: var(--link); cursor: pointer; font-size: 12px; font-weight: 650; }
     .link-btn:hover { text-decoration: underline; }
     .link-btn.danger { color: var(--error); }
 
     .input, .select, .textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-size: 13px;
-      border: 1.5px solid var(--border);
-      background: #ffffff;
-      color: var(--fg);
-      outline: none;
+      width: 100%; padding: 9px 11px; border-radius: 10px; font-size: 13px;
+      border: 1.5px solid var(--border); background: #ffffff; color: var(--fg); outline: none;
     }
     .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
     .input.invalid, .select.invalid { border-color: var(--error); }
     .textarea { resize: vertical; line-height: 1.5; }
     .select-compact { width: auto; max-width: 190px; padding: 6px 10px; border-radius: 8px; font-size: 12px; }
 
-    /* Capture Launcher Card (Clean, big buttons instead of tiny cramped video box) */
-    .capture-launcher {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    /* Capture Launcher */
+    .capture-launcher { display: flex; flex-direction: column; gap: 12px; }
     .live-cam-hero-btn {
-      width: 100%;
-      padding: 18px 16px;
-      border-radius: 16px;
-      border: none;
-      background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
-      color: #ffffff;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      text-align: left;
-      box-shadow: 0 8px 20px rgba(13, 148, 136, 0.26);
-      transition: transform 0.14s ease, opacity 0.15s ease;
+      width: 100%; padding: 18px 16px; border-radius: 16px; border: none;
+      background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+      color: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 14px; text-align: left;
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.28); transition: transform 0.14s ease;
     }
-    .live-cam-hero-btn:hover { opacity: 0.96; }
     .live-cam-hero-btn:active { transform: scale(0.985); }
     .live-cam-hero-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .live-cam-hero-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 52px; height: 52px; border-radius: 14px; background: rgba(255, 255, 255, 0.24);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .live-cam-hero-text strong { display: block; font-size: 16px; font-weight: 750; }
-    .live-cam-hero-text span { display: block; font-size: 12px; color: rgba(255, 255, 255, 0.92); margin-top: 2px; }
+    .live-cam-hero-text strong { display: block; font-size: 16px; font-weight: 800; }
+    .live-cam-hero-text span { display: block; font-size: 12px; color: rgba(255, 255, 255, 0.95); margin-top: 2px; }
 
-    .secondary-capture-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .secondary-capture-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .capture-alt-btn {
-      padding: 13px 12px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: #ffffff;
-      color: var(--fg);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 650;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      padding: 13px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: #ffffff;
+      color: var(--fg); cursor: pointer; display: flex; flex-direction: column; align-items: center;
+      gap: 5px; text-align: center; font-size: 12px; font-weight: 700;
     }
-    .capture-alt-btn:hover { background: var(--secondary); border-color: #cbd5e1; }
+    .capture-alt-btn small { font-weight: 500; color: var(--muted); font-size: 12px; }
     .capture-alt-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .capture-alt-btn small { font-weight: 450; color: var(--muted); font-size: 12px; }
-
     .dropzone-hint {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1.5px dashed #cbd5e1;
-      background: #f8fafc;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
+      padding: 9px 12px; border-radius: 10px; border: 1.5px dashed #fdba74; background: #fffbf2;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--muted);
     }
     .drag-over-ring { outline: 2.5px dashed var(--primary); outline-offset: -3px; background: var(--primary-soft) !important; }
 
     /* ============================================================
-       FULLSCREEN LIVE CAMERA OVERLAY — Large, Clean, Fast Capture
+       FULLSCREEN LIVE CAMERA OVERLAY + LIVE 10 Mo SIZE BADGE
        ============================================================ */
     .fs-camera {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: #000000;
-      display: flex;
-      flex-direction: column;
-      user-select: none;
-      touch-action: manipulation;
+      position: fixed; inset: 0; z-index: 90; background: #000000;
+      display: flex; flex-direction: column; user-select: none; touch-action: manipulation;
     }
-    .fs-camera-video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      background: #000000;
-    }
-    .fs-camera-flash {
-      position: absolute;
-      inset: 0;
-      background: #ffffff;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 5;
-    }
+    .fs-camera-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000000; }
+    .fs-camera-flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; z-index: 5; }
     @keyframes shutterFlash { 0% { opacity: 0.88; } 100% { opacity: 0; } }
     .shutter-flash { animation: shutterFlash 220ms ease-out forwards; }
 
-    /* Minimal wide document framing guide (90% of viewport!) */
-    .fs-grid-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 2;
-    }
+    .fs-grid-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
     .fs-grid-frame {
-      position: absolute;
-      top: calc(64px + env(safe-area-inset-top));
-      bottom: calc(116px + env(safe-area-inset-bottom));
-      left: 14px;
-      right: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.32);
-      border-radius: 12px;
+      position: absolute; top: calc(68px + env(safe-area-inset-top)); bottom: calc(118px + env(safe-area-inset-bottom));
+      left: 14px; right: 14px; border: 1px solid rgba(255, 255, 255, 0.32); border-radius: 12px;
     }
-    .fs-corner {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border-color: #ffffff;
-      border-style: solid;
-      border-width: 0;
-    }
+    .fs-corner { position: absolute; width: 24px; height: 24px; border-color: #ffffff; border-style: solid; border-width: 0; }
     .fs-corner.tl { top: -2px; left: -2px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 10px; }
     .fs-corner.tr { top: -2px; right: -2px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 10px; }
     .fs-corner.bl { bottom: -2px; left: -2px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 10px; }
     .fs-corner.br { bottom: -2px; right: -2px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 10px; }
 
-    /* Minimal Top Overlay Bar */
     .fs-top-bar {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: calc(10px + env(safe-area-inset-top)) 14px 12px;
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0));
+      position: relative; z-index: 10; display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 14px 12px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
     }
+    .fs-hud-left { display: flex; flex-direction: column; gap: 5px; max-width: 62vw; }
     .fs-lot-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.56);
-      backdrop-filter: blur(8px);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 650;
-      font-variant-numeric: tabular-nums;
-      max-width: 60vw;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); color: #ffffff;
+      font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .fs-top-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .fs-size-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(22, 163, 74, 0.85); color: #ffffff;
+      font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; width: fit-content;
     }
-    .fs-icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(0, 0, 0, 0.52);
-      backdrop-filter: blur(8px);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .fs-icon-btn.active {
-      background: #0d9488;
-      border-color: #2dd4bf;
-    }
+    .fs-size-chip.warn { background: rgba(245, 158, 11, 0.94); color: #ffffff; }
+    .fs-size-chip.danger { background: rgba(220, 38, 38, 0.96); color: #ffffff; }
 
-    /* Fullscreen camera error overlay */
+    .fs-top-controls { display: flex; align-items: center; gap: 7px; }
+    .fs-icon-btn {
+      width: 40px; height: 40px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(8px); color: #ffffff;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .fs-icon-btn.active { background: #f97316; border-color: #fdba74; }
+
     .fs-error-wrap {
-      position: relative;
-      z-index: 10;
-      margin: auto 18px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 18px;
-      padding: 20px;
-      color: #ffffff;
-      text-align: center;
-      max-width: 420px;
-      align-self: center;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      position: relative; z-index: 10; margin: auto 18px; background: rgba(28, 25, 23, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 18px; padding: 20px;
+      color: #ffffff; text-align: center; max-width: 420px; align-self: center;
+      display: flex; flex-direction: column; gap: 12px;
     }
     .fs-error-wrap h3 { margin: 0; font-size: 16px; }
-    .fs-error-wrap p { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+    .fs-error-wrap p { margin: 0; font-size: 13px; color: #e7e5e4; line-height: 1.5; }
     .fs-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
-    /* Minimal Bottom Shutter Bar */
     .fs-bottom-bar {
-      position: relative;
-      z-index: 10;
-      margin-top: auto;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 12px;
+      position: relative; z-index: 10; margin-top: auto; display: grid;
+      grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
       padding: 14px 18px calc(18px + env(safe-area-inset-bottom));
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0));
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0));
     }
-    .fs-thumb-slot {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .fs-thumb-slot { display: flex; align-items: center; gap: 8px; }
     .fs-last-thumb {
-      width: 52px;
-      height: 62px;
-      border-radius: 10px;
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      overflow: hidden;
-      background: rgba(255, 255, 255, 0.12);
-      position: relative;
-      flex-shrink: 0;
+      width: 52px; height: 62px; border-radius: 10px; border: 2px solid rgba(255, 255, 255, 0.85);
+      overflow: hidden; background: rgba(255, 255, 255, 0.12); flex-shrink: 0;
     }
     .fs-last-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .fs-undo-btn {
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      background: rgba(0, 0, 0, 0.55);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(0, 0, 0, 0.55); color: #ffffff; font-size: 12px; font-weight: 650; cursor: pointer;
     }
-
-    /* Giant tactile shutter button */
     .fs-shutter-btn {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      border: 4px solid #ffffff;
-      background: rgba(255, 255, 255, 0.18);
-      padding: 5px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.1s ease;
+      width: 76px; height: 76px; border-radius: 50%; border: 4px solid #ffffff;
+      background: rgba(255, 255, 255, 0.18); padding: 5px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: transform 0.1s ease;
     }
     .fs-shutter-btn:active { transform: scale(0.91); }
     .fs-shutter-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .fs-shutter-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: #ffffff;
-      display: block;
-    }
-
-    .fs-done-slot {
-      display: flex;
-      justify-content: flex-end;
-    }
+    .fs-shutter-inner { width: 100%; height: 100%; border-radius: 50%; background: #ffffff; display: block; }
+    .fs-done-slot { display: flex; justify-content: flex-end; }
     .fs-done-btn {
-      padding: 12px 16px;
-      border-radius: 999px;
-      border: none;
-      background: #10b981;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 750;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.38);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
+      padding: 12px 16px; border-radius: 999px; border: none; background: #16a34a; color: #ffffff;
+      font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.38);
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
     }
-    .fs-done-btn:active { transform: scale(0.96); }
 
-    /* Progress & Banners */
-    .progress-box {
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .progress-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+    /* Progress, Banners, Pages List */
+    .progress-box { padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fffdf9; display: flex; flex-direction: column; gap: 6px; }
+    .progress-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 650; }
     .progress-track { height: 7px; border-radius: 999px; background: var(--border); overflow: hidden; }
     .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.18s ease; }
 
-    .banner {
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .banner { padding: 12px; border-radius: 11px; font-size: 12px; border: 1.5px solid var(--border); background: #fffdf9; display: flex; flex-direction: column; gap: 6px; }
     .banner.success { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
     .banner.error { background: var(--error-bg); border-color: var(--error-border); color: var(--error); }
-    .banner.info { background: var(--blue-soft); border-color: #7dd3fc; color: #0c4a6e; }
+    .banner.info { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
     .banner-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .banner-desc { margin: 0; line-height: 1.45; }
     .banner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
 
-    /* Pages List */
-    .pages-list {
-      padding: 12px;
-      max-height: 360px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .empty-state {
-      padding: 24px 14px;
-      text-align: center;
-      border: 1.5px dashed #cbd5e1;
-      border-radius: 12px;
-      background: #f8fafc;
-    }
+    .pages-list { padding: 12px; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .empty-state { padding: 24px 14px; text-align: center; border: 1.5px dashed #fdba74; border-radius: 12px; background: #fffdf9; }
     .empty-state strong { display: block; font-size: 13px; margin-bottom: 4px; }
     .empty-state p { margin: 0; font-size: 12px; color: var(--muted); }
 
-    .page-card {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px;
-      border-radius: 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      cursor: grab;
-      transition: border-color 0.15s ease, opacity 0.15s ease;
-    }
+    .page-card { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; background: #fffdf9; border: 1px solid var(--border); cursor: grab; }
     .page-card.dragging { opacity: 0.45; cursor: grabbing; }
     .page-card.drag-target { border-color: var(--primary); }
-    .page-thumb-btn {
-      position: relative;
-      width: 52px;
-      height: 62px;
-      padding: 0;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
+    .page-thumb-btn { position: relative; width: 52px; height: 62px; padding: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: #ffffff; flex-shrink: 0; cursor: pointer; }
     .page-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .page-num-pill {
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      padding: 1px 6px;
-      border-radius: 5px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(15, 23, 42, 0.78);
-      color: #ffffff;
-      font-variant-numeric: tabular-nums;
-    }
+    .page-num-pill { position: absolute; top: 2px; left: 2px; padding: 1px 6px; border-radius: 5px; font-size: 12px; font-weight: 700; background: rgba(28, 25, 23, 0.78); color: #ffffff; font-variant-numeric: tabular-nums; }
     .page-meta { flex: 1; min-width: 0; }
     .page-meta-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
-    .page-name { font-size: 13px; font-weight: 650; }
-    .filter-pill {
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
+    .page-name { font-size: 13px; font-weight: 700; }
+    .filter-pill { padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 650; background: #ffffff; border: 1px solid var(--border); color: var(--muted); }
     .page-dims { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .page-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
-    /* Form stack */
     .form-stack { display: flex; flex-direction: column; gap: 12px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .field label.strong-label { color: var(--fg); font-weight: 650; }
+    .field label.strong-label { color: var(--fg); font-weight: 700; }
     .field-hint { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
-    .filename-group {
-      display: flex;
-      align-items: center;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      background: #ffffff;
-      overflow: hidden;
-    }
+    .filename-group { display: flex; align-items: center; border: 1.5px solid var(--border); border-radius: 10px; background: #ffffff; overflow: hidden; }
     .filename-group input { border: none; background: transparent; padding: 8px 10px; color: var(--fg); width: 100%; outline: none; font-size: 12px; }
     .filename-ext { padding: 8px 10px; font-size: 12px; color: var(--muted); background: var(--secondary); border-left: 1px solid var(--border); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -1062,139 +527,46 @@
     .export-row .btn-secondary { flex: 1; min-width: 150px; }
 
     /* History View */
-    .filter-chips {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    .filter-chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border);
-      background: #ffffff;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 650;
-      cursor: pointer;
-    }
-    .filter-chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
+    .filter-chips { display: flex; gap: 6px; overflow-x: auto; padding: 12px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .filter-chip { padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--border); background: #ffffff; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .filter-chip.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
     .history-table-wrap { overflow-x: auto; }
     .history-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .history-table th, .history-table td {
-      text-align: left;
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    .history-table th { color: var(--muted); font-size: 12px; font-weight: 700; background: #f8fafc; }
+    .history-table th, .history-table td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .history-table th { color: var(--muted); font-size: 12px; font-weight: 750; background: #fffdf9; }
     .history-table tr:last-child td { border-bottom: none; }
     .history-empty { padding: 32px 18px; text-align: center; font-size: 13px; color: var(--muted); }
 
     /* Modals */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(15, 23, 42, 0.56);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
+      position: fixed; inset: 0; z-index: 100; background: rgba(28, 25, 23, 0.56);
+      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 14px;
     }
     .modal {
-      width: 100%;
-      max-width: 600px;
-      max-height: 90vh;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      width: 100%; max-width: 580px; max-height: 90vh; background: var(--card);
+      border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 20px 44px rgba(28, 25, 23, 0.24);
+      display: flex; flex-direction: column; overflow: hidden;
     }
     .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-    .modal-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-      background: #fafcff;
+    .modal-footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--border); background: #fffdf9; }
+    .tabs { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--border); overflow-x: auto; white-space: nowrap; }
+    .tab-btn { padding: 7px 13px; border-radius: 9px; font-size: 12px; font-weight: 650; background: var(--secondary); color: var(--secondary-fg); border: 1px solid var(--border); cursor: pointer; }
+    .tab-btn[aria-selected="true"] { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .status-card-ok {
+      padding: 12px 14px; border-radius: 12px; background: #dcfce7; border: 1.5px solid #86efac;
+      color: #15803d; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .tabs {
-      display: flex;
-      gap: 6px;
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-    .tab-btn {
-      padding: 7px 13px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--secondary);
-      color: var(--secondary-fg);
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-    .tab-btn[aria-selected="true"] {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-    .api-box {
-      padding: 12px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .editor-preview {
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      min-height: 220px;
-      max-height: 400px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .api-box { padding: 12px; border-radius: 10px; background: #fffdf9; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+    .editor-preview { background: #f5f5f4; border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-height: 220px; max-height: 400px; display: flex; align-items: center; justify-content: center; }
     .editor-preview canvas { max-width: 100%; max-height: 360px; object-fit: contain; border-radius: 6px; }
     .range-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
 
-    /* Toast */
     .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(82px + env(safe-area-inset-bottom));
-      transform: translateX(-50%) translateY(10px);
-      z-index: 110;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      background: #0f172a;
-      color: #ffffff;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      max-width: 90vw;
-      text-align: center;
+      position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(10px); z-index: 110; padding: 10px 16px;
+      border-radius: 999px; font-size: 13px; font-weight: 650; background: #1c1917; color: #ffffff;
+      box-shadow: 0 10px 24px rgba(28, 25, 23, 0.28); opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease; max-width: 90vw; text-align: center;
     }
     .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
@@ -1205,20 +577,19 @@
     <header class="topbar">
       <div id="brandHomeBtn" class="brand" role="button" tabindex="0" title="Retour à l'accueil">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
             <circle cx="12" cy="13" r="3"/>
           </svg>
         </div>
         <div style="min-width:0;">
           <h1>CamScan PDF</h1>
-          <p id="topbarSubtitle">Votre scanner de copies vers Google Drive</p>
+          <p id="topbarSubtitle">Numérisation de copies vers Drive &amp; Gemini</p>
         </div>
       </div>
 
       <div class="topbar-actions">
         <button id="installAppBtn" type="button" class="btn btn-secondary btn-sm">Installer</button>
-        <button id="openSettingsBtn" type="button" class="btn btn-secondary btn-sm">Paramètres</button>
       </div>
     </header>
 
@@ -1226,95 +597,40 @@
     <input id="fileUploadInput" type="file" accept="image/*" multiple class="hidden" />
 
     <!-- ============================================================
-         VIEW 1: ACCUEIL (Bright, Colorful Landing Page with Big Tabs)
+         VIEW 1: ACCUEIL — Vibrant Yellow/Orange, Clean, Zero Clutter
          ============================================================ -->
     <section id="viewHome" aria-label="Accueil">
       <div class="home-hero">
-        <div class="home-hero-top">
+        <div class="home-hero-content">
           <div>
             <h2 id="homeGreeting" class="home-greeting">Bonjour !</h2>
-            <p class="home-subtitle">Choisissez une classe ou lancez un nouveau lot pour numériser vos copies en plein écran et les envoyer sur Google Drive.</p>
+            <p class="home-subtitle">Choisissez une classe ci-dessous pour scanner vos copies en plein écran et lancer la correction sur Drive.</p>
           </div>
-        </div>
-        <div class="home-stats-row">
-          <span class="hero-stat-pill">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            <span id="heroHistoryCount">0 lot envoyé</span>
-          </span>
-          <span class="hero-stat-pill">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
-            <span id="heroActivePages">0 photo en attente</span>
-          </span>
+          <div class="home-hero-actions">
+            <button id="homeHeroScanBtn" type="button" class="hero-cta-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              <span id="homeHeroScanLabel">Scanner un lot</span>
+            </button>
+            <span class="hero-stat-pill">
+              <span id="heroHistoryCount">0 lot envoyé</span>
+            </span>
+          </div>
         </div>
       </div>
 
-      <!-- Resume Banner (only visible when photos are currently in progress) -->
+      <!-- Saved Draft Recovery Banner (IndexedDB auto-saved photos) -->
       <div id="homeResumeBanner" class="resume-banner hidden">
         <div class="resume-banner-text">
-          <strong id="homeResumeTitle">Lot en cours prêt à continuer</strong>
-          <span id="homeResumeDesc"></span>
+          <strong id="homeResumeTitle">Lot en cours sauvegardé</strong>
+          <span id="homeResumeDesc">Vos photos sont protégées automatiquement contre le rechargement.</span>
         </div>
-        <button id="homeResumeBtn" type="button" class="btn btn-primary btn-sm">Reprendre le lot →</button>
+        <button id="homeResumeBtn" type="button" class="btn btn-primary btn-sm">Reprendre →</button>
       </div>
 
-      <!-- 3 Big Welcoming Action Tabs -->
-      <div class="home-big-tabs">
-        <button id="homeCardScan" type="button" class="big-tab-card tone-teal">
-          <div class="big-tab-head">
-            <div class="big-tab-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
-                <circle cx="12" cy="13" r="3"/>
-              </svg>
-            </div>
-            <span id="homeScanPill" class="big-tab-pill">Caméra plein écran</span>
-          </div>
-          <div>
-            <h3 class="big-tab-title">Scanner un lot</h3>
-            <p class="big-tab-desc">Photographiez vos copies en grand écran ou importez des photos, puis envoyez le PDF sur Drive.</p>
-          </div>
-          <span class="big-tab-cta">Commencer →</span>
-        </button>
-
-        <button id="homeCardHistory" type="button" class="big-tab-card tone-blue">
-          <div class="big-tab-head">
-            <div class="big-tab-icon" aria-hidden="true">
-              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <polyline points="12 6 12 12 16 14"/>
-              </svg>
-            </div>
-            <span id="homeHistoryPill" class="big-tab-pill">0 lot</span>
-          </div>
-          <div>
-            <h3 class="big-tab-title">Historique des lots</h3>
-            <p class="big-tab-desc">Retrouvez tous les PDF déjà envoyés par classe, date et évaluation.</p>
-          </div>
-          <span class="big-tab-cta">Consulter →</span>
-        </button>
-
-        <button id="homeCardSettings" type="button" class="big-tab-card tone-amber">
-          <div class="big-tab-head">
-            <div class="big-tab-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3"/>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-              </svg>
-            </div>
-            <span id="homeScriptPill" class="big-tab-pill">Connecté</span>
-          </div>
-          <div>
-            <h3 class="big-tab-title">Paramètres</h3>
-            <p class="big-tab-desc">Connexion Google Apps Script, code secret, format PDF, Gemini et Drive.</p>
-          </div>
-          <span class="big-tab-cta">Configurer →</span>
-        </button>
-      </div>
-
-      <!-- Quick Access to the 6 Classes -->
+      <!-- Direct Colorful Access to the 6 Classes (No duplicated cards!) -->
       <div class="section-heading">
-        <h2>Accès rapide par classe</h2>
-        <span>Touchez une classe pour scanner directement</span>
+        <h2>Mes classes</h2>
+        <span>Touchez une classe pour démarrer</span>
       </div>
       <div id="homeClassesGrid" class="class-shortcuts-grid"></div>
     </section>
@@ -1326,14 +642,14 @@
       <div class="view-bar">
         <button id="backHomeFromScanBtn" type="button" class="btn btn-outline btn-sm">← Accueil</button>
         <h2 class="view-title">Scanner un lot</h2>
-        <button id="headerSendBtn" type="button" class="btn btn-primary btn-sm" disabled>Envoyer le lot</button>
+        <button id="headerSendBtn" type="button" class="btn btn-primary btn-sm" disabled>Envoyer</button>
       </div>
 
-      <!-- 1. Panneau Réglages du lot -->
+      <!-- 1. Panneau Réglages du lot + Jauge 10 Mo + Suivi de séance -->
       <section class="card" aria-label="Réglages du lot">
         <div class="card-header">
           <h3 class="card-title">1. Réglages du lot</h3>
-          <button id="scriptConfigBadgeBtn" type="button" class="link-btn">Paramètres Apps Script</button>
+          <span style="font-size:12px;color:var(--success);font-weight:700;">✓ Sauvegarde auto active</span>
         </div>
         <div class="card-body">
           <div class="lot-grid">
@@ -1377,6 +693,31 @@
               <span id="lotFilePreview" class="lot-filename-preview">Choisissez une classe…</span>
             </div>
           </div>
+
+          <!-- Real-Time 10 Mo Size Meter (Goal 8.5 Mo, Red at 9.0 Mo, Block > 10 Mo) -->
+          <div id="sizeMeterBox" class="size-meter-box">
+            <div class="size-meter-head">
+              <span style="color:var(--muted);font-weight:650;">Poids du lot (objectif ≤ 8,5 Mo · max 10 Mo)</span>
+              <strong id="sizeMeterLabel" class="size-meter-label">0,0 / 10 Mo</strong>
+            </div>
+            <div class="size-meter-track">
+              <div class="size-meter-mark" title="Objectif 8,5 Mo"></div>
+              <div id="sizeMeterFill" class="size-meter-fill"></div>
+            </div>
+            <div id="sizeWarningBar" class="size-warning-bar hidden">
+              <span id="sizeWarningText"></span>
+              <button id="autoSplitSendBtn" type="button" class="btn btn-primary btn-sm hidden">Auto-découper et envoyer (≤ 8,5 Mo)</button>
+            </div>
+          </div>
+
+          <!-- Sent Lots Tracker for Current Class + Evaluation -->
+          <div id="sessionTrackerBox" class="session-tracker hidden">
+            <div class="session-tracker-head">
+              <strong id="sessionTrackerTitle" style="color:#14532d;"></strong>
+              <span id="sessionTrackerStatus" class="session-status-pill">En cours</span>
+            </div>
+            <div id="sessionLotsRow" class="session-lots-row"></div>
+          </div>
         </div>
       </section>
 
@@ -1398,24 +739,22 @@
             </div>
 
             <div class="card-body capture-launcher">
-              <!-- Big Primary Fullscreen Live Camera Launcher -->
               <button id="openFullscreenCamBtn" type="button" class="live-cam-hero-btn">
                 <div class="live-cam-hero-icon" aria-hidden="true">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
                     <circle cx="12" cy="13" r="3"/>
                   </svg>
                 </div>
                 <div class="live-cam-hero-text">
                   <strong>Caméra en direct — Plein écran</strong>
-                  <span>Enchaînez vos copies rapidement sur tout l'écran sans texte autour</span>
+                  <span>Enchaînez vos copies sur tout l'écran avec jauge 8,5 Mo en direct</span>
                 </div>
               </button>
 
-              <!-- Secondary Capture Modes -->
               <div class="secondary-capture-grid">
                 <button id="idleImportBtn" type="button" class="capture-alt-btn">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2">
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                     <circle cx="8.5" cy="8.5" r="1.5"/>
                     <polyline points="21 15 16 10 5 21"/>
@@ -1434,7 +773,6 @@
                 </button>
               </div>
 
-              <!-- Sequential Import Progress -->
               <div id="importProgressBox" class="progress-box hidden">
                 <div class="progress-top">
                   <span id="importProgressText">Traitement de la photo 1 / 1…</span>
@@ -1445,7 +783,6 @@
                 </div>
               </div>
 
-              <!-- Import Error Notice -->
               <div id="importErrorBox" class="banner error hidden">
                 <div class="banner-head">
                   <strong>Erreur lors de l'importation</strong>
@@ -1455,13 +792,12 @@
               </div>
 
               <div class="dropzone-hint">
-                <span>Compression auto 1600 px · JPEG léger (78 %)</span>
-                <span>Glisser-déposer accepté</span>
+                <span>Compression auto 1600 px · JPEG 78 %</span>
+                <span>Photos sauvegardées sur l'appareil</span>
               </div>
             </div>
           </section>
 
-          <!-- Pages in Current Lot -->
           <section class="card">
             <div class="card-header">
               <h3 class="card-title">Pages du lot (<span id="listPageCount">0</span>)</h3>
@@ -1475,17 +811,22 @@
           </section>
         </div>
 
-        <!-- Right: Send to Drive & Local Backup -->
+        <!-- Right: Send to Drive, Gmail Finalize & Backup -->
         <section class="card">
           <div class="card-header">
-            <h3 class="card-title">3. Envoi &amp; Export PDF</h3>
-            <div class="toolbar-group">
-              <span id="pdfEstimate" style="font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;"></span>
-              <button id="panelSettingsBtn" type="button" class="link-btn">Paramètres</button>
-            </div>
+            <h3 class="card-title">3. Envoi Drive &amp; Correction</h3>
+            <span id="pdfEstimate" style="font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:700;"></span>
           </div>
           <div class="card-body form-stack">
-            <!-- Primary Action: Send Lot to Drive via Google Apps Script -->
+            <!-- Gmail / Finalize Evaluation Option -->
+            <div class="finalize-box">
+              <label class="finalize-checkbox">
+                <input id="finalizeEvalCheckbox" type="checkbox" />
+                <span>Dernier lot de cette évaluation — Clôturer et envoyer l'e-mail Gmail <code>[CAMSCAN_PRET]</code> pour lancer la correction</span>
+              </label>
+            </div>
+
+            <!-- Primary Action: Send Lot to Drive -->
             <button id="sendLotDriveBtn" type="button" class="btn btn-primary btn-lg" disabled>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -1495,12 +836,21 @@
               <span id="sendLotDriveLabel">Envoyer le lot sur Drive</span>
             </button>
 
-            <!-- Upload Progress Indicator -->
+            <!-- Dedicated Button: Finalize & Notify Gmail Now (when lots are already sent!) -->
+            <button id="finalizeOnlyBtn" type="button" class="btn btn-green" style="width:100%;" disabled>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+              <span>Clôturer l'évaluation (Prévenir Gmail)</span>
+            </button>
+
+            <!-- Upload Progress -->
             <div id="uploadStatusBox" class="banner info hidden">
               <strong id="uploadStatusText">Envoi du Lot vers Google Drive…</strong>
             </div>
 
-            <!-- Action Result Banner (Success / Error / Helper) -->
+            <!-- Result Banner -->
             <div id="actionResultBox" class="banner hidden">
               <div class="banner-head">
                 <strong id="actionResultTitle"></strong>
@@ -1518,18 +868,16 @@
               <button id="previewPdfBtn" type="button" class="btn btn-outline" disabled>Aperçu</button>
             </div>
 
-            <!-- Preserved Share Buttons -->
             <div class="grid-2">
               <button id="shareGeminiBtn" type="button" class="btn btn-outline btn-sm" disabled>✦ Partager à Gemini</button>
               <button id="nativeShareBtn" type="button" class="btn btn-outline btn-sm" disabled>Partage mobile</button>
             </div>
 
-            <!-- Advanced PDF Options -->
             <details>
-              <summary style="font-size:12px;color:var(--muted);cursor:pointer;user-select:none;font-weight:600;">Options avancées du PDF (format, marges, nom)</summary>
+              <summary style="font-size:12px;color:var(--muted);cursor:pointer;user-select:none;font-weight:650;">Options avancées du PDF (format, marges, nom)</summary>
               <div class="form-stack" style="margin-top:10px;">
                 <div class="field">
-                  <label for="pdfFileName">Nom du fichier (généré selon le lot)</label>
+                  <label for="pdfFileName">Nom du fichier</label>
                   <div class="filename-group">
                     <input id="pdfFileName" type="text" placeholder="6e2_Interro_1_Lot1" />
                     <span class="filename-ext">.pdf</span>
@@ -1586,7 +934,7 @@
     <section id="viewHistory" class="hidden" aria-label="Historique des lots envoyés">
       <div class="view-bar">
         <button id="backHomeFromHistoryBtn" type="button" class="btn btn-outline btn-sm">← Accueil</button>
-        <h2 class="view-title">Historique des lots (<span id="historyCount">0</span>)</h2>
+        <h2 class="view-title">Historique (<span id="historyCount">0</span>)</h2>
         <button id="clearHistoryBtn" type="button" class="btn btn-outline btn-sm hidden" style="color:var(--error);">Effacer tout</button>
       </div>
 
@@ -1601,33 +949,32 @@
   <nav class="bottom-nav" aria-label="Navigation principale">
     <div class="bottom-nav-inner">
       <button type="button" class="nav-tab active" data-nav="home">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>Accueil</span>
       </button>
       <button type="button" class="nav-tab" data-nav="scan">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
         <span>Scanner</span>
         <span id="navScanBadge" class="nav-badge hidden">0</span>
       </button>
       <button type="button" class="nav-tab" data-nav="history">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <span>Historique</span>
       </button>
       <button type="button" class="nav-tab" data-nav="settings">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>Paramètres</span>
       </button>
     </div>
   </nav>
 
   <!-- ============================================================
-       FULLSCREEN LIVE CAMERA STUDIO (Immersive, Minimal Chrome)
+       FULLSCREEN LIVE CAMERA STUDIO + LIVE SIZE ALERT
        ============================================================ -->
   <div id="fullscreenCameraModal" class="fs-camera hidden" role="dialog" aria-label="Caméra plein écran">
     <video id="cameraVideo" class="fs-camera-video" autoplay playsinline muted></video>
     <div id="flashLayer" class="fs-camera-flash"></div>
 
-    <!-- Wide minimalist framing guide -->
     <div id="gridOverlay" class="fs-grid-overlay">
       <div class="fs-grid-frame">
         <div class="fs-corner tl"></div>
@@ -1637,9 +984,11 @@
       </div>
     </div>
 
-    <!-- Minimal Top Bar -->
     <div class="fs-top-bar">
-      <div id="fsLotChip" class="fs-lot-chip">0 page</div>
+      <div class="fs-hud-left">
+        <div id="fsLotChip" class="fs-lot-chip">0 page</div>
+        <div id="fsSizeChip" class="fs-size-chip">0,0 / 8,5 Mo</div>
+      </div>
       <div class="fs-top-controls">
         <button id="fsTorchBtn" type="button" class="fs-icon-btn hidden" title="Lampe flash" aria-label="Lampe flash">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -1648,7 +997,7 @@
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
         </button>
         <button id="switchCamBtn" type="button" class="fs-icon-btn" title="Basculer avant/arrière" aria-label="Basculer caméra">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
         </button>
         <button id="closeFsCamBtn" type="button" class="fs-icon-btn" title="Fermer la caméra" aria-label="Fermer la caméra">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1656,7 +1005,6 @@
       </div>
     </div>
 
-    <!-- Error Card (only shown if camera cannot start) -->
     <div id="cameraErrorBox" class="fs-error-wrap hidden">
       <h3>Caméra en direct indisponible</h3>
       <p id="cameraErrorMessage"></p>
@@ -1667,13 +1015,12 @@
       </div>
     </div>
 
-    <!-- Minimal Bottom Shutter Bar -->
     <div class="fs-bottom-bar">
       <div class="fs-thumb-slot">
         <div id="fsLastThumbBox" class="fs-last-thumb hidden">
           <img id="fsLastThumbImg" src="" alt="Dernière copie" />
         </div>
-        <button id="fsUndoLastBtn" type="button" class="fs-undo-btn hidden" title="Supprimer la dernière photo">↺ Annuler</button>
+        <button id="fsUndoLastBtn" type="button" class="fs-undo-btn hidden" title="Supprimer la dernière photo">↺</button>
       </div>
 
       <button id="captureBtn" type="button" class="fs-shutter-btn" aria-label="Prendre la photo" disabled>
@@ -1689,36 +1036,53 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
+  <!-- Settings Modal (Script URL hidden inside collapsed Advanced accordion!) -->
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal">
       <div class="card-header">
         <div>
           <strong style="font-size:15px;display:block;">Paramètres</strong>
-          <span style="font-size:12px;color:var(--muted);">Google Apps Script, Téléphone, Gemini et Drive</span>
+          <span style="font-size:12px;color:var(--muted);">Connexion, téléphone et partage</span>
         </div>
         <button id="closeSettingsBtn" type="button" class="btn-icon" aria-label="Fermer">✕</button>
       </div>
 
       <div class="tabs" role="tablist">
-        <button type="button" role="tab" data-tab="appsscript" aria-selected="true" class="tab-btn">Connexion Apps Script</button>
+        <button type="button" role="tab" data-tab="appsscript" aria-selected="true" class="tab-btn">Connexion Drive</button>
         <button type="button" role="tab" data-tab="phone" aria-selected="false" class="tab-btn">Téléphone</button>
         <button type="button" role="tab" data-tab="gemini" aria-selected="false" class="tab-btn">Gemini</button>
-        <button type="button" role="tab" data-tab="drive" aria-selected="false" class="tab-btn">Dossier Drive</button>
       </div>
 
       <div class="modal-body">
         <div id="tabPanelAppsScript" class="form-stack">
-          <div class="field">
-            <label for="cfgAppsScriptUrl" class="strong-label">URL Google Apps Script</label>
-            <input id="cfgAppsScriptUrl" type="url" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
-            <p class="field-hint">Pré-remplie avec votre script Google Apps Script. Mémorisée dans <code>localStorage</code>.</p>
+          <div class="status-card-ok">
+            <span>✓ Connexion Google Drive &amp; Gmail active</span>
           </div>
+
           <div class="field">
-            <label for="cfgAppsScriptSecret" class="strong-label">Code secret (session en cours uniquement)</label>
-            <input id="cfgAppsScriptSecret" type="password" autocomplete="off" class="input" placeholder="Saisir le code secret" />
-            <p class="field-hint">Jamais enregistré dans le code ni dans <code>localStorage</code> : conservé uniquement pour cette session et effacé à la fermeture de l'application.</p>
+            <label for="cfgAppsScriptSecret" class="strong-label">Code secret de la séance en cours</label>
+            <input id="cfgAppsScriptSecret" type="password" autocomplete="off" class="input" placeholder="Non encore saisi (demandé à l'envoi)" />
+            <p class="field-hint">Mémorisé uniquement pendant cette séance et effacé automatiquement dès que vous fermez l'application.</p>
           </div>
+
+          <button id="clearSessionSecretBtn" type="button" class="btn btn-outline btn-sm" style="align-self:flex-start;">
+            Verrouiller / Effacer le code de cette séance
+          </button>
+
+          <!-- Technical URL hidden by default so it's never exposed on screen -->
+          <details style="margin-top:6px;">
+            <summary style="font-size:12px;color:var(--muted);cursor:pointer;user-select:none;font-weight:600;">Paramètres techniques avancés</summary>
+            <div class="form-stack" style="margin-top:10px;">
+              <div class="field">
+                <label for="cfgAppsScriptUrl">Lien de connexion (masqué)</label>
+                <input id="cfgAppsScriptUrl" type="password" autocomplete="off" class="input" placeholder="Pré-configuré" />
+              </div>
+              <div class="field">
+                <label for="cfgDriveFolder">Lien du dossier Google Drive</label>
+                <input id="cfgDriveFolder" type="text" class="input" placeholder="https://drive.google.com/drive/folders/..." />
+              </div>
+            </div>
+          </details>
         </div>
 
         <div id="tabPanelPhone" class="form-stack hidden">
@@ -1766,14 +1130,6 @@
             <input id="cfgGeminiOpenTab" type="checkbox" />
             <span>Ouvrir automatiquement gemini.google.com</span>
           </label>
-        </div>
-
-        <div id="tabPanelDrive" class="form-stack hidden">
-          <div class="field">
-            <label for="cfgDriveFolder" class="strong-label">Lien du dossier Google Drive (accès rapide)</label>
-            <input id="cfgDriveFolder" type="text" class="input" placeholder="https://drive.google.com/drive/folders/..." />
-            <p class="field-hint">Lien de raccourci pour ouvrir rapidement votre dossier Google Drive depuis l'application.</p>
-          </div>
         </div>
       </div>
 
@@ -1852,15 +1208,15 @@
         <div class="api-box">
           <strong style="font-size:13px;">Sur Android (Chrome / Edge)</strong>
           <ol style="margin:0;padding-left:18px;font-size:12px;color:var(--muted);line-height:1.6;">
-            <li>Appuyez sur le menu <strong>⋮</strong> en haut à droite du navigateur.</li>
+            <li>Appuyez sur le menu <strong>⋮</strong> en haut à droite.</li>
             <li>Sélectionnez <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>.</li>
-            <li>Confirmez en appuyant sur <strong>Installer</strong>.</li>
+            <li>Appuyez sur <strong>Installer</strong>.</li>
           </ol>
         </div>
         <div class="api-box">
           <strong style="font-size:13px;">Sur iPhone / iPad (Safari)</strong>
           <ol style="margin:0;padding-left:18px;font-size:12px;color:var(--muted);line-height:1.6;">
-            <li>Appuyez sur le bouton <strong>Partager</strong> en bas de l'écran.</li>
+            <li>Appuyez sur <strong>Partager</strong> en bas de l'écran.</li>
             <li>Choisissez <strong>Sur l'écran d'accueil</strong> puis <strong>Ajouter</strong>.</li>
           </ol>
         </div>
@@ -1907,7 +1263,61 @@
       const STORAGE_HISTORY_KEY = 'camscan_pdf_lot_history_v1';
       const SESSION_SECRET_KEY = 'camscan_pdf_session_secret_v1';
       const DEFAULT_APPS_SCRIPT_URL =
-        'https://script.google.com/macros/s/AKfycbxfCi09S31cGrgVOU97pmWcxxw9Mrir2fMFgEk7718H5v2mVgWG0TqrejVgvywx2brMAw/exec';
+        'https://script.google.com/macros/s/AKfycbyk0Z9AGa59vNoMco4xRqw1fBp72_tbDtc-bl505WA_HWGAI6fIl4eO8Rx1SS5lmwpqRw/exec';
+
+      // PDF Size Thresholds (Drive/Gemini 10 Mo limit)
+      const TARGET_LOT_BYTES = 8.5 * 1024 * 1024;   // 8,5 Mo: ideal ceiling (turns orange above)
+      const RED_ALERT_BYTES  = 9.0 * 1024 * 1024;   // 9,0 Mo: turns vivid red!
+      const HARD_MAX_BYTES   = 10.0 * 1024 * 1024;  // 10,0 Mo: hard Drive/Gemini limit
+
+      // IndexedDB Draft Persistence (Anti-Loss on Refresh / Accidental Close)
+      const IDB_NAME = 'camscan_pdf_draft_db';
+      const IDB_STORE = 'draft_state';
+      const IDB_KEY = 'current_pages';
+
+      function openDraftDb() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) { reject(new Error('No IndexedDB')); return; }
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveDraftPagesToDb(pages) {
+        try {
+          const db = await openDraftDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(pages, IDB_KEY);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+        } catch {
+          // Ignore storage errors gracefully
+        }
+      }
+
+      async function loadDraftPagesFromDb() {
+        try {
+          const db = await openDraftDb();
+          const data = await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          return Array.isArray(data) ? data : [];
+        } catch {
+          return [];
+        }
+      }
 
       const GEMINI_PRESETS = {
         summary: 'Résume ce document PDF en points clés clairs et structurés.',
@@ -1920,7 +1330,7 @@
         appsScriptUrl: DEFAULT_APPS_SCRIPT_URL,
         selectedClass: '',
         phoneAction: 'download',
-        confirmClear: false,
+        confirmClear: true,
         geminiMode: 'auto',
         geminiPreset: 'summary',
         geminiPrompt: GEMINI_PRESETS.summary,
@@ -1954,12 +1364,15 @@
       function loadSettings() {
         const saved = safeReadJson(STORAGE_SETTINGS_KEY, null);
         const merged = saved ? { ...DEFAULT_SETTINGS, ...saved } : { ...DEFAULT_SETTINGS };
-        if ('appsScriptSecret' in merged) {
-          delete merged.appsScriptSecret;
-          safeWriteJson(STORAGE_SETTINGS_KEY, merged);
+        let changed = false;
+        if ('appsScriptSecret' in merged) { delete merged.appsScriptSecret; changed = true; }
+        // Auto-migrate older script URL to the V3 deployment supporting [CAMSCAN_PRET] Gmail notification
+        if (!merged.appsScriptUrl || merged.appsScriptUrl.includes('AKfycbxfCi09S31')) {
+          merged.appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
+          changed = true;
         }
-        if (!merged.appsScriptUrl) merged.appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
-        if (!merged.driveFolderInput) merged.driveFolderInput = DEFAULT_SETTINGS.driveFolderInput;
+        if (!merged.driveFolderInput) { merged.driveFolderInput = DEFAULT_SETTINGS.driveFolderInput; changed = true; }
+        if (changed) safeWriteJson(STORAGE_SETTINGS_KEY, merged);
         return merged;
       }
 
@@ -1982,14 +1395,7 @@
       }
 
       function sanitizeSegment(str, fallback = 'Evaluation') {
-        const clean = (str || '')
-          .trim()
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .replace(/\s+/g, '_')
-          .replace(/[^a-zA-Z0-9_-]+/g, '')
-          .replace(/_+/g, '_')
-          .replace(/^_|_$/g, '');
+        const clean = (str || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_-]+/g, '').replace(/_+/g, '_').replace(/^_|_$/g, '');
         return clean || fallback;
       }
 
@@ -1997,17 +1403,16 @@
         const clsPart = (classe || '').replace(/\s+/g, '').replace(/[^a-zA-Z0-9_-]+/g, '');
         const evalPart = sanitizeSegment(evaluation, 'Evaluation');
         const lotNum = Math.max(1, parseInt(lot, 10) || 1);
-        if (!clsPart) return `${evalPart}_Lot${lotNum}`;
-        return `${clsPart}_${evalPart}_Lot${lotNum}`;
+        return clsPart ? `${clsPart}_${evalPart}_Lot${lotNum}` : `${evalPart}_Lot${lotNum}`;
       }
 
       function extractDriveFolderId(raw) {
         const val = (raw || '').trim();
         if (!val) return '';
-        const match = val.match(/\/folders\/([a-zA-Z0-9_-]+)/);
-        if (match) return match[1];
-        const idParam = val.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-        if (idParam) return idParam[1];
+        const m = val.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+        if (m) return m[1];
+        const p = val.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (p) return p[1];
         return /^[a-zA-Z0-9_-]{10,}$/.test(val) ? val : '';
       }
 
@@ -2016,8 +1421,17 @@
         return id ? `https://drive.google.com/drive/folders/${id}` : 'https://drive.google.com/drive/my-drive';
       }
 
+      function getEstimatedLotBytes(pagesArr = state.pages) {
+        if (!pagesArr.length) return 0;
+        return pagesArr.reduce((sum, p) => sum + (p.baseByteSize || 180000) + 1400, 0) + 12000;
+      }
+
+      function formatMbFr(bytes) {
+        return (bytes / (1024 * 1024)).toFixed(1).replace('.', ',');
+      }
+
       const state = {
-        activeView: 'home', // 'home' | 'scan' | 'history'
+        activeView: 'home',
         historyFilterClass: 'ALL',
         stream: null,
         facingMode: 'environment',
@@ -2037,6 +1451,7 @@
         importing: false,
         busy: false,
         manualFileNameEdited: false,
+        pendingSecretAction: 'send', // 'send' | 'finalize' | 'autosplit'
       };
 
       const FILTER_LABELS = { original: 'Original', document: 'Document', grayscale: 'Gris', bw: 'N&B' };
@@ -2048,18 +1463,13 @@
         viewScan: document.getElementById('viewScan'),
         viewHistory: document.getElementById('viewHistory'),
         homeGreeting: document.getElementById('homeGreeting'),
+        homeHeroScanBtn: document.getElementById('homeHeroScanBtn'),
+        homeHeroScanLabel: document.getElementById('homeHeroScanLabel'),
         heroHistoryCount: document.getElementById('heroHistoryCount'),
-        heroActivePages: document.getElementById('heroActivePages'),
         homeResumeBanner: document.getElementById('homeResumeBanner'),
         homeResumeTitle: document.getElementById('homeResumeTitle'),
         homeResumeDesc: document.getElementById('homeResumeDesc'),
         homeResumeBtn: document.getElementById('homeResumeBtn'),
-        homeCardScan: document.getElementById('homeCardScan'),
-        homeCardHistory: document.getElementById('homeCardHistory'),
-        homeCardSettings: document.getElementById('homeCardSettings'),
-        homeScanPill: document.getElementById('homeScanPill'),
-        homeHistoryPill: document.getElementById('homeHistoryPill'),
-        homeScriptPill: document.getElementById('homeScriptPill'),
         homeClassesGrid: document.getElementById('homeClassesGrid'),
         backHomeFromScanBtn: document.getElementById('backHomeFromScanBtn'),
         backHomeFromHistoryBtn: document.getElementById('backHomeFromHistoryBtn'),
@@ -2070,6 +1480,7 @@
         gridOverlay: document.getElementById('gridOverlay'),
         flashLayer: document.getElementById('flashLayer'),
         fsLotChip: document.getElementById('fsLotChip'),
+        fsSizeChip: document.getElementById('fsSizeChip'),
         fsTorchBtn: document.getElementById('fsTorchBtn'),
         toggleGridBtn: document.getElementById('toggleGridBtn'),
         switchCamBtn: document.getElementById('switchCamBtn'),
@@ -2106,15 +1517,26 @@
         lotResetBtn: document.getElementById('lotResetBtn'),
         lotPagesBadge: document.getElementById('lotPagesBadge'),
         lotFilePreview: document.getElementById('lotFilePreview'),
-        scriptConfigBadgeBtn: document.getElementById('scriptConfigBadgeBtn'),
+        sizeMeterBox: document.getElementById('sizeMeterBox'),
+        sizeMeterLabel: document.getElementById('sizeMeterLabel'),
+        sizeMeterFill: document.getElementById('sizeMeterFill'),
+        sizeWarningBar: document.getElementById('sizeWarningBar'),
+        sizeWarningText: document.getElementById('sizeWarningText'),
+        autoSplitSendBtn: document.getElementById('autoSplitSendBtn'),
+        sessionTrackerBox: document.getElementById('sessionTrackerBox'),
+        sessionTrackerTitle: document.getElementById('sessionTrackerTitle'),
+        sessionTrackerStatus: document.getElementById('sessionTrackerStatus'),
+        sessionLotsRow: document.getElementById('sessionLotsRow'),
         pagesContainer: document.getElementById('pagesContainer'),
         listPageCount: document.getElementById('listPageCount'),
         batchActions: document.getElementById('batchActions'),
         applyFilterAllBtn: document.getElementById('applyFilterAllBtn'),
         clearAllBtn: document.getElementById('clearAllBtn'),
         headerSendBtn: document.getElementById('headerSendBtn'),
+        finalizeEvalCheckbox: document.getElementById('finalizeEvalCheckbox'),
         sendLotDriveBtn: document.getElementById('sendLotDriveBtn'),
         sendLotDriveLabel: document.getElementById('sendLotDriveLabel'),
+        finalizeOnlyBtn: document.getElementById('finalizeOnlyBtn'),
         uploadStatusBox: document.getElementById('uploadStatusBox'),
         uploadStatusText: document.getElementById('uploadStatusText'),
         generatePdfBtn: document.getElementById('generatePdfBtn'),
@@ -2138,17 +1560,15 @@
         historyFilterChips: document.getElementById('historyFilterChips'),
         historyContainer: document.getElementById('historyContainer'),
         clearHistoryBtn: document.getElementById('clearHistoryBtn'),
-        openSettingsBtn: document.getElementById('openSettingsBtn'),
-        panelSettingsBtn: document.getElementById('panelSettingsBtn'),
         settingsModal: document.getElementById('settingsModal'),
         closeSettingsBtn: document.getElementById('closeSettingsBtn'),
         cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
         saveSettingsBtn: document.getElementById('saveSettingsBtn'),
         resetSettingsBtn: document.getElementById('resetSettingsBtn'),
+        clearSessionSecretBtn: document.getElementById('clearSessionSecretBtn'),
         tabPanelAppsScript: document.getElementById('tabPanelAppsScript'),
         tabPanelPhone: document.getElementById('tabPanelPhone'),
         tabPanelGemini: document.getElementById('tabPanelGemini'),
-        tabPanelDrive: document.getElementById('tabPanelDrive'),
         cfgAppsScriptUrl: document.getElementById('cfgAppsScriptUrl'),
         cfgAppsScriptSecret: document.getElementById('cfgAppsScriptSecret'),
         cfgPhoneAction: document.getElementById('cfgPhoneAction'),
@@ -2185,23 +1605,25 @@
       function persistSettings() { safeWriteJson(STORAGE_SETTINGS_KEY, state.settings); }
       function persistClassLots() { safeWriteJson(STORAGE_CLASSES_KEY, state.classLots); }
       function persistHistory() { safeWriteJson(STORAGE_HISTORY_KEY, state.history); }
+      function persistDraftPages() { saveDraftPagesToDb(state.pages); }
 
       let toastTimer = null;
       function showToast(msg) {
         el.toast.textContent = msg;
         el.toast.classList.add('visible');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.toast.classList.remove('visible'), 2800);
+        toastTimer = setTimeout(() => el.toast.classList.remove('visible'), 3000);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
       // ============================================================
-      // Multi-Screen Navigation (Home / Scan / History)
+      // Navigation & Home Screen (Clean, Vibrant Yellow/Orange)
       // ============================================================
       function navigateTo(viewName) {
-        if (viewName === 'settings') {
-          openSettingsModal('appsscript');
-          return;
-        }
+        if (viewName === 'settings') { openSettingsModal('appsscript'); return; }
         state.activeView = viewName;
         el.viewHome.classList.toggle('hidden', viewName !== 'home');
         el.viewScan.classList.toggle('hidden', viewName !== 'scan');
@@ -2212,15 +1634,13 @@
         });
 
         el.topbarSubtitle.textContent =
-          viewName === 'home'
-            ? 'Votre scanner de copies vers Google Drive'
-            : viewName === 'scan'
-              ? 'Préparez et envoyez votre lot de copies'
-              : 'Consultez vos lots déjà envoyés';
+          viewName === 'home' ? 'Numérisation de copies vers Drive & Gemini'
+            : viewName === 'scan' ? 'Préparez et envoyez votre lot de copies'
+            : 'Consultez vos lots déjà envoyés';
 
         if (viewName === 'home') renderHomeDashboard();
         if (viewName === 'history') renderHistory();
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        window.scrollTo({ top: 0 });
       }
 
       function renderHomeDashboard() {
@@ -2230,23 +1650,18 @@
         const hCount = state.history.length;
         const pCount = state.pages.length;
         el.heroHistoryCount.textContent = hCount > 1 ? `${hCount} lots envoyés` : `${hCount} lot envoyé`;
-        el.heroActivePages.textContent = pCount > 1 ? `${pCount} photos en attente` : `${pCount} photo en attente`;
-        el.homeHistoryPill.textContent = hCount > 1 ? `${hCount} lots` : `${hCount} lot`;
-        el.homeScanPill.textContent = pCount > 0 ? `${pCount} page${pCount > 1 ? 's' : ''} prête${pCount > 1 ? 's' : ''}` : 'Caméra plein écran';
-
-        const hasUrl = Boolean((state.settings.appsScriptUrl || '').trim());
-        el.homeScriptPill.textContent = hasUrl ? 'Drive prêt' : 'À configurer';
+        el.homeHeroScanLabel.textContent = pCount > 0 ? `Reprendre le lot (${pCount} p.)` : 'Scanner un lot';
 
         if (pCount > 0) {
           const { classe, lot } = getCurrentClassLot();
-          el.homeResumeTitle.textContent = `${pCount} photo${pCount > 1 ? 's' : ''} en cours${classe ? ` — ${classe} (Lot ${lot})` : ''}`;
-          el.homeResumeDesc.textContent = 'Vos copies sont sauvegardées dans cette séance, prêtes à être complétées ou envoyées sur Drive.';
+          const mb = formatMbFr(getEstimatedLotBytes());
+          el.homeResumeTitle.textContent = `${pCount} photo${pCount > 1 ? 's' : ''} sauvegardée${pCount > 1 ? 's' : ''} (~${mb} Mo)${classe ? ` — ${classe} Lot ${lot}` : ''}`;
+          el.homeResumeDesc.textContent = 'Vos copies sont en sécurité sur votre téléphone, prêtes à être complétées ou envoyées.';
           el.homeResumeBanner.classList.remove('hidden');
         } else {
           el.homeResumeBanner.classList.add('hidden');
         }
 
-        // Render the 6 colorful quick class tiles
         el.homeClassesGrid.innerHTML = '';
         CLASSES.forEach((cls, idx) => {
           const info = state.classLots[cls] || { evaluation: '', lot: 1 };
@@ -2271,9 +1686,6 @@
         });
       }
 
-      // ============================================================
-      // Result Banner & Clipboard Helpers
-      // ============================================================
       function showActionResult(type, title, description, actions = []) {
         el.actionResultBox.className = `banner ${type}`;
         el.actionResultTitle.textContent = title;
@@ -2282,16 +1694,12 @@
         actions.forEach((act) => {
           if (act.href) {
             const a = document.createElement('a');
-            a.href = act.href;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            a.textContent = act.label;
+            a.href = act.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = act.label;
             a.className = 'btn btn-primary btn-sm';
             el.actionResultLinks.appendChild(a);
           } else if (act.onClick) {
             const b = document.createElement('button');
-            b.type = 'button';
-            b.textContent = act.label;
+            b.type = 'button'; b.textContent = act.label;
             b.className = 'btn btn-secondary btn-sm';
             b.addEventListener('click', act.onClick);
             el.actionResultLinks.appendChild(b);
@@ -2299,14 +1707,11 @@
         });
         el.actionResultBox.classList.remove('hidden');
       }
-
       function hideActionResult() { el.actionResultBox.classList.add('hidden'); }
 
       async function copyTextToClipboard(text) {
         if (!text) return false;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; }
-        } catch {}
+        try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; } } catch {}
         try {
           const ta = document.createElement('textarea');
           ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -2317,7 +1722,7 @@
       }
 
       // ============================================================
-      // Lot Settings Synchronization
+      // Lot Controls, 10 Mo Size Gauge & Session Tracker
       // ============================================================
       function getCurrentClassLot() {
         const cls = el.lotClassSelect.value;
@@ -2325,12 +1730,89 @@
         return { classe: cls, evaluation: state.classLots[cls].evaluation, lot: state.classLots[cls].lot };
       }
 
-      function updateFullscreenCameraHUD() {
+      function renderSessionTracker() {
+        const { classe, evaluation } = getCurrentClassLot();
+        const evalNorm = (evaluation || '').trim().toLowerCase();
+        const matching = state.history.filter(
+          (h) => h.classe === classe && (h.evaluation || '').trim().toLowerCase() === evalNorm
+        );
+
+        if (!classe || matching.length === 0) {
+          el.sessionTrackerBox.classList.add('hidden');
+          el.finalizeOnlyBtn.disabled = !classe || state.busy || state.importing || (state.classLots[classe] ? state.classLots[classe].lot <= 1 : true);
+          return;
+        }
+
+        const isDone = matching.some((h) => h.finalized);
+        const sentLotsCount = matching.filter((h) => !h.onlyFinalize).length;
+        const totalSentPages = matching.reduce((s, h) => s + (h.pageCount || 0), 0);
+
+        el.sessionTrackerBox.classList.remove('hidden');
+        el.sessionTrackerTitle.textContent = `${classe} • ${evaluation || 'Évaluation'} (${sentLotsCount} lot${sentLotsCount > 1 ? 's' : ''}${totalSentPages ? ' • ' + totalSentPages + ' p.' : ''})`;
+        el.sessionTrackerStatus.textContent = isDone ? 'Clôturée ✓' : 'En cours';
+        el.sessionTrackerStatus.classList.toggle('done', isDone);
+        el.sessionLotsRow.innerHTML = matching
+          .slice()
+          .reverse()
+          .map((h) => {
+            const meta = [h.pageCount ? `${h.pageCount} p.` : '', h.sizeStr || ''].filter(Boolean).join(' • ');
+            return `<span class="session-lot-chip ${h.finalized ? 'final' : ''}">✓ ${h.onlyFinalize ? 'Clôture Gmail' : 'Lot ' + h.lot}${meta ? ' (' + meta + ')' : ''}</span>`;
+          })
+          .join('');
+
+        el.finalizeOnlyBtn.disabled = state.busy || state.importing;
+      }
+
+      function updateSizeMeterAndHUD() {
         const n = state.pages.length;
+        const totalBytes = getEstimatedLotBytes();
+        const mbStr = formatMbFr(totalBytes);
+        const pct = Math.min(100, Math.round((totalBytes / HARD_MAX_BYTES) * 100));
+
+        const isOverHard = totalBytes >= HARD_MAX_BYTES;
+        const isRedZone  = totalBytes >= RED_ALERT_BYTES;
+        const isWarnZone = totalBytes >= TARGET_LOT_BYTES && !isRedZone;
+
+        // Main Size Meter Box
+        el.sizeMeterBox.classList.toggle('warn', isWarnZone);
+        el.sizeMeterBox.classList.toggle('danger', isRedZone);
+        el.sizeMeterLabel.textContent = `${mbStr} / 10 Mo`;
+        el.sizeMeterFill.style.width = `${n === 0 ? 0 : Math.max(4, pct)}%`;
+
+        if (isOverHard) {
+          el.sizeWarningBar.classList.remove('hidden');
+          el.sizeWarningText.textContent = `Limite 10 Mo dépassée (~${mbStr} Mo) ! Découpez automatiquement en lots ≤ 8,5 Mo pour envoyer sur Drive.`;
+          el.autoSplitSendBtn.classList.toggle('hidden', n < 2 || state.busy || state.importing);
+        } else if (isRedZone) {
+          el.sizeWarningBar.classList.remove('hidden');
+          el.sizeWarningText.textContent = `Zone rouge (~${mbStr} / 10 Mo) ! Envoyez ce lot maintenant avant d'atteindre 10 Mo (ou découpez en lots ≤ 8,5 Mo).`;
+          el.autoSplitSendBtn.classList.toggle('hidden', n < 2 || state.busy || state.importing);
+        } else if (isWarnZone) {
+          el.sizeWarningBar.classList.remove('hidden');
+          el.sizeWarningText.textContent = `Objectif 8,5 Mo atteint (~${mbStr} Mo) : terminez la copie en cours puis envoyez ce lot.`;
+          el.autoSplitSendBtn.classList.toggle('hidden', n < 2 || state.busy || state.importing);
+        } else {
+          el.sizeWarningBar.classList.add('hidden');
+          el.autoSplitSendBtn.classList.add('hidden');
+        }
+
+        // Fullscreen Live Camera HUD
         const { classe, lot } = getCurrentClassLot();
         const pageStr = `${n} page${n > 1 ? 's' : ''}`;
         el.fsLotChip.textContent = classe ? `${classe} · Lot ${lot} · ${pageStr}` : pageStr;
         el.fsDoneCount.textContent = n > 0 ? `(${n})` : '';
+
+        el.fsSizeChip.classList.toggle('warn', isWarnZone);
+        el.fsSizeChip.classList.toggle('danger', isRedZone);
+        if (isOverHard) {
+          el.fsSizeChip.textContent = `${mbStr} Mo — STOP (> 10 Mo) !`;
+        } else if (isRedZone) {
+          el.fsSizeChip.textContent = `${mbStr} / 10 Mo — ROUGE : Envoyez !`;
+        } else if (isWarnZone) {
+          el.fsSizeChip.textContent = `${mbStr} / 8,5 Mo — Bientôt plein`;
+        } else {
+          el.fsSizeChip.textContent = `${mbStr} / 8,5 Mo`;
+        }
 
         if (n > 0) {
           el.fsLastThumbImg.src = state.pages[n - 1].thumbUrl;
@@ -2361,17 +1843,13 @@
           if (!state.manualFileNameEdited) el.pdfFileName.value = baseName;
         } else {
           el.lotNumberLabel.textContent = 'Lot 1';
-          el.lotMinusBtn.disabled = true;
-          el.lotPlusBtn.disabled = true;
-          el.lotResetBtn.disabled = true;
+          el.lotMinusBtn.disabled = true; el.lotPlusBtn.disabled = true; el.lotResetBtn.disabled = true;
           el.lotFilePreview.textContent = 'Choisissez une classe…';
           if (!state.manualFileNameEdited) el.pdfFileName.value = buildLotFileBaseName('', el.lotEvalInput.value, 1);
         }
 
-        const hasUrl = Boolean((state.settings.appsScriptUrl || '').trim());
-        el.scriptConfigBadgeBtn.textContent = hasUrl ? '✓ Apps Script prêt' : '⚠ Configurer Apps Script';
-        el.scriptConfigBadgeBtn.style.color = hasUrl ? 'var(--success)' : 'var(--warning)';
-        updateFullscreenCameraHUD();
+        renderSessionTracker();
+        updateSizeMeterAndHUD();
       }
 
       function applySettingsToMainUI() {
@@ -2389,7 +1867,7 @@
       }
 
       // ============================================================
-      // Fullscreen Live Camera Management
+      // Fullscreen Live Camera
       // ============================================================
       async function openFullscreenCamera(deviceId = null) {
         el.fullscreenCameraModal.classList.remove('hidden');
@@ -2398,11 +1876,10 @@
         el.gridOverlay.classList.toggle('hidden', !state.showGrid);
         el.toggleGridBtn.classList.toggle('active', state.showGrid);
         el.captureBtn.disabled = true;
-        updateFullscreenCameraHUD();
+        updateSizeMeterAndHUD();
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          el.cameraErrorMessage.textContent =
-            "La caméra en direct n'est pas autorisée dans ce navigateur. Utilisez « Photo mobile » ou « Importer des photos ».";
+          el.cameraErrorMessage.textContent = "La caméra en direct n'est pas autorisée ici. Utilisez « Photo mobile » ou « Importer des photos ».";
           el.cameraErrorBox.classList.remove('hidden');
           return;
         }
@@ -2419,21 +1896,14 @@
           const settings = track.getSettings ? track.getSettings() : {};
           state.activeDeviceId = settings.deviceId || deviceId || null;
           state.torchOn = false;
-
-          // Check torch capability if supported by phone rear camera
           try {
             const caps = track.getCapabilities ? track.getCapabilities() : {};
             el.fsTorchBtn.classList.toggle('hidden', !caps.torch);
             el.fsTorchBtn.classList.remove('active');
-          } catch {
-            el.fsTorchBtn.classList.add('hidden');
-          }
-
+          } catch { el.fsTorchBtn.classList.add('hidden'); }
           el.video.srcObject = stream;
           await el.video.play();
           el.captureBtn.disabled = false;
-
-          // Enumerate cameras for quick switch
           try {
             const all = await navigator.mediaDevices.enumerateDevices();
             state.devices = all.filter((d) => d.kind === 'videoinput');
@@ -2441,11 +1911,9 @@
         } catch (err) {
           let message = "Impossible d'ouvrir la caméra en direct. Essayez « Photo mobile » ou « Importer des photos ».";
           if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
-            message = "Permission caméra refusée. Autorisez l'accès à la caméra dans Chrome, ou utilisez « Photo mobile ».";
+            message = "Permission caméra refusée. Autorisez la caméra dans Chrome ou utilisez « Photo mobile ».";
           } else if (err && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
-            message = "Aucune caméra détectée sur cet appareil. Utilisez « Importer des photos ».";
-          } else if (err && err.name === 'NotReadableError') {
-            message = "La caméra est déjà utilisée par une autre application.";
+            message = "Aucune caméra détectée sur cet appareil.";
           }
           el.cameraErrorMessage.textContent = message;
           el.cameraErrorBox.classList.remove('hidden');
@@ -2453,10 +1921,7 @@
       }
 
       function stopCameraStream() {
-        if (state.stream) {
-          state.stream.getTracks().forEach((t) => t.stop());
-          state.stream = null;
-        }
+        if (state.stream) { state.stream.getTracks().forEach((t) => t.stop()); state.stream = null; }
         el.video.srcObject = null;
         state.torchOn = false;
         el.fsTorchBtn.classList.add('hidden');
@@ -2479,17 +1944,13 @@
           state.torchOn = !state.torchOn;
           await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
           el.fsTorchBtn.classList.toggle('active', state.torchOn);
-        } catch {
-          state.torchOn = false;
-          el.fsTorchBtn.classList.remove('active');
-        }
+        } catch { state.torchOn = false; el.fsTorchBtn.classList.remove('active'); }
       }
 
       // ============================================================
-      // Memory-Safe Sequential Image Processing (Tablet & Phone Fix)
+      // Memory-Safe Sequential Image Processing + Auto IndexedDB Save
       // ============================================================
       function clampByte(v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
-
       function loadImageElementFromDataUrl(dataUrl) {
         return new Promise((resolve, reject) => {
           const img = new Image();
@@ -2498,25 +1959,19 @@
           img.src = dataUrl;
         });
       }
-
       function loadImageFromFileSafe(file, timeoutMs = 25000) {
         return new Promise((resolve, reject) => {
           const objectUrl = URL.createObjectURL(file);
           const img = new Image();
           let settled = false;
           const cleanup = () => { URL.revokeObjectURL(objectUrl); clearTimeout(timer); };
-          const timer = setTimeout(() => {
-            if (settled) return; settled = true; img.src = ''; cleanup();
-            reject(new Error(`Délai dépassé pour « ${file.name || 'photo'} »`));
-          }, timeoutMs);
+          const timer = setTimeout(() => { if (settled) return; settled = true; img.src = ''; cleanup(); reject(new Error(`Délai dépassé pour « ${file.name || 'photo'} »`)); }, timeoutMs);
           img.onload = () => { if (settled) return; settled = true; cleanup(); resolve(img); };
           img.onerror = () => { if (settled) return; settled = true; cleanup(); reject(new Error(`Format non lisible : « ${file.name || 'photo'} »`)); };
           img.src = objectUrl;
         });
       }
-
       function releaseCanvas(canvas) { if (canvas) { canvas.width = 0; canvas.height = 0; } }
-
       function computeTargetDims(srcW, srcH, maxWidth = 1600, maxHeight = 2400) {
         let w = srcW, h = srcH;
         if (w > maxWidth) { const r = maxWidth / w; w = Math.round(w * r); h = Math.round(h * r); }
@@ -2552,9 +2007,7 @@
             const threshold = Math.max(70, Math.min(200, meanLum * 0.88));
             r = g = b = (lum - threshold) * 4.2 + 128;
           }
-          if (contrast !== 0) {
-            r = (r - 128) * userContrastFactor + 128; g = (g - 128) * userContrastFactor + 128; b = (b - 128) * userContrastFactor + 128;
-          }
+          if (contrast !== 0) { r = (r - 128) * userContrastFactor + 128; g = (g - 128) * userContrastFactor + 128; b = (b - 128) * userContrastFactor + 128; }
           if (brightness !== 0) { r += userBright; g += userBright; b += userBright; }
           data[i] = clampByte(r); data[i + 1] = clampByte(g); data[i + 2] = clampByte(b);
         }
@@ -2568,16 +2021,12 @@
         const rawW = swapped ? img.naturalHeight || img.height : img.naturalWidth || img.width;
         const rawH = swapped ? img.naturalWidth || img.width : img.naturalHeight || img.height;
         const { w: targetW, h: targetH } = computeTargetDims(rawW, rawH, maxWidth, 2400);
-
         const out = document.createElement('canvas');
         out.width = targetW; out.height = targetH;
         const ctx = out.getContext('2d', { willReadFrequently: true });
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, targetW, targetH);
-        ctx.save();
-        ctx.translate(targetW / 2, targetH / 2);
-        ctx.rotate((rot * Math.PI) / 180);
-        const drawW = swapped ? targetH : targetW;
-        const drawH = swapped ? targetW : targetH;
+        ctx.save(); ctx.translate(targetW / 2, targetH / 2); ctx.rotate((rot * Math.PI) / 180);
+        const drawW = swapped ? targetH : targetW, drawH = swapped ? targetW : targetH;
         ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
         ctx.restore();
         applyPixelFilters(ctx, targetW, targetH, page.filter, page.brightness, page.contrast);
@@ -2600,7 +2049,6 @@
         const srcW = imgOrCanvas.naturalWidth || imgOrCanvas.width;
         const srcH = imgOrCanvas.naturalHeight || imgOrCanvas.height;
         const { w, h } = computeTargetDims(srcW, srcH, 1600, 2400);
-
         const workCanvas = document.createElement('canvas');
         workCanvas.width = w; workCanvas.height = h;
         const ctx = workCanvas.getContext('2d');
@@ -2608,47 +2056,37 @@
         ctx.drawImage(imgOrCanvas, 0, 0, w, h);
         const baseJpegDataUrl = workCanvas.toDataURL('image/jpeg', 0.78);
         releaseCanvas(workCanvas);
-
         const page = {
           id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-          baseJpegDataUrl,
-          baseByteSize: estimateBase64Bytes(baseJpegDataUrl),
-          width: w,
-          height: h,
-          rotation: 0,
-          filter: el.captureFilterSelect.value,
-          brightness: 0,
-          contrast: 0,
-          thumbUrl: '',
+          baseJpegDataUrl, baseByteSize: estimateBase64Bytes(baseJpegDataUrl),
+          width: w, height: h, rotation: 0, filter: el.captureFilterSelect.value,
+          brightness: 0, contrast: 0, thumbUrl: '',
         };
         page.thumbUrl = await generateThumbnail(page);
         state.pages.push(page);
+        persistDraftPages();
         return page;
       }
 
       async function captureFromVideo() {
         if (!state.stream || !el.video.videoWidth || state.capturingShot) return;
         state.capturingShot = true;
-
-        // Immediate tactile & visual shutter feedback
         if (navigator.vibrate) { try { navigator.vibrate(30); } catch {} }
         el.flashLayer.classList.remove('shutter-flash');
         void el.flashLayer.offsetWidth;
         el.flashLayer.classList.add('shutter-flash');
-
         const snap = document.createElement('canvas');
-        snap.width = el.video.videoWidth;
-        snap.height = el.video.videoHeight;
+        snap.width = el.video.videoWidth; snap.height = el.video.videoHeight;
         snap.getContext('2d').drawImage(el.video, 0, 0, snap.width, snap.height);
-
         try {
           await addCompressedSource(snap);
-          updateFullscreenCameraHUD();
           updateCountsAndButtons();
-        } catch (err) {
-          showToast('Erreur lors de la capture');
-          console.error(err);
-        } finally {
+          const estBytes = getEstimatedLotBytes();
+          if (estBytes >= RED_ALERT_BYTES) {
+            showToast(`Zone rouge (${formatMbFr(estBytes)} Mo) — Envoyez ce lot maintenant !`);
+          }
+        } catch { showToast('Erreur lors de la capture'); }
+        finally {
           releaseCanvas(snap);
           setTimeout(() => { state.capturingShot = false; }, 180);
         }
@@ -2660,47 +2098,35 @@
         );
         if (!files.length) { showToast('Aucune image valide sélectionnée'); return; }
         if (state.importing) return;
-
         state.importing = true;
         updateCountsAndButtons();
         el.importErrorBox.classList.add('hidden');
         el.importProgressBox.classList.remove('hidden');
-
         let added = 0;
         const errors = [];
-
         for (let i = 0; i < files.length; i++) {
           const pct = Math.round((i / files.length) * 100);
           el.importProgressText.textContent = `Traitement de la photo ${i + 1} / ${files.length}…`;
           el.importProgressPct.textContent = `${pct} %`;
           el.importProgressFill.style.width = `${Math.max(6, pct)}%`;
           await new Promise((r) => setTimeout(r, 25));
-
           try {
             const img = await loadImageFromFileSafe(files[i]);
             await addCompressedSource(img);
             img.src = '';
             added++;
             renderPagesList();
-          } catch (err) {
-            errors.push(err && err.message ? err.message : `Échec photo ${i + 1}`);
-          }
+          } catch (err) { errors.push(err && err.message ? err.message : `Échec photo ${i + 1}`); }
         }
-
         el.importProgressFill.style.width = '100%';
         el.importProgressPct.textContent = '100 %';
         await new Promise((r) => setTimeout(r, 180));
         el.importProgressBox.classList.add('hidden');
-
         state.importing = false;
         updateCountsAndButtons();
         renderHomeDashboard();
-
-        if (errors.length > 0) {
-          el.importErrorText.textContent = `${errors.length} photo(s) n'ont pas pu être importées : ${errors.join(' · ')}`;
-          el.importErrorBox.classList.remove('hidden');
-        }
-        if (added > 0) showToast(added === 1 ? '1 photo ajoutée au lot' : `${added} photos ajoutées au lot`);
+        if (errors.length > 0) { el.importErrorText.textContent = `${errors.length} photo(s) en erreur : ${errors.join(' · ')}`; el.importErrorBox.classList.remove('hidden'); }
+        if (added > 0) showToast(added === 1 ? '1 photo sauvegardée dans le lot' : `${added} photos sauvegardées dans le lot`);
       }
 
       // ============================================================
@@ -2708,20 +2134,20 @@
       // ============================================================
       function updateCountsAndButtons() {
         const n = state.pages.length;
+        const totalBytes = getEstimatedLotBytes();
+        const overHard = totalBytes >= HARD_MAX_BYTES;
         const disabled = n === 0 || state.busy || state.importing;
 
         el.listPageCount.textContent = String(n);
         el.batchActions.classList.toggle('hidden', n === 0 || state.importing);
-
         el.navScanBadge.textContent = String(n);
         el.navScanBadge.classList.toggle('hidden', n === 0);
 
-        el.lotPagesBadge.textContent =
-          n === 0 ? '0 photo prête dans ce lot' : n === 1 ? '1 photo prête dans ce lot' : `${n} photos prêtes dans ce lot`;
+        el.lotPagesBadge.textContent = n === 0 ? '0 photo prête dans ce lot' : n === 1 ? '1 photo prête dans ce lot' : `${n} photos prêtes dans ce lot`;
         el.lotPagesBadge.classList.toggle('ready', n > 0);
 
-        el.headerSendBtn.disabled = disabled;
-        el.sendLotDriveBtn.disabled = disabled;
+        el.headerSendBtn.disabled = disabled || overHard;
+        el.sendLotDriveBtn.disabled = disabled || overHard;
         el.generatePdfBtn.disabled = disabled;
         el.previewPdfBtn.disabled = disabled;
         el.shareGeminiBtn.disabled = disabled;
@@ -2730,40 +2156,35 @@
         el.idleImportBtn.disabled = state.importing;
         el.idleNativeCamBtn.disabled = state.importing;
 
-        if (n === 0) {
-          el.pdfEstimate.textContent = '';
-        } else {
-          const totalBytes = state.pages.reduce((sum, p) => sum + (p.baseByteSize || 180000), 0);
-          const totalKb = Math.max(1, Math.round(totalBytes / 1024));
-          el.pdfEstimate.textContent = totalKb >= 1024 ? `~${(totalKb / 1024).toFixed(1)} Mo` : `~${totalKb} Ko`;
+        if (n === 0) { el.pdfEstimate.textContent = ''; }
+        else {
+          el.pdfEstimate.textContent = `~${formatMbFr(totalBytes)} Mo`;
+          el.pdfEstimate.style.color = totalBytes >= RED_ALERT_BYTES ? 'var(--error)' : totalBytes >= TARGET_LOT_BYTES ? 'var(--warning)' : 'var(--success)';
         }
+
+        updateSizeMeterAndHUD();
+        renderSessionTracker();
       }
 
       function renderPagesList() {
         updateCountsAndButtons();
-        updateFullscreenCameraHUD();
-
         if (state.pages.length === 0) {
           el.pagesContainer.innerHTML = `
             <div class="empty-state">
               <strong>Aucune photo dans ce lot</strong>
-              <p>Appuyez sur « Caméra en direct — Plein écran » ou « Importer des photos » pour commencer.</p>
+              <p>Appuyez sur « Caméra en direct — Plein écran » ou « Importer des photos ».</p>
             </div>
           `;
           return;
         }
-
         el.pagesContainer.innerHTML = '';
         state.pages.forEach((page, index) => {
           const swapped = page.rotation % 180 !== 0;
-          const dispW = swapped ? page.height : page.width;
-          const dispH = swapped ? page.width : page.height;
+          const dispW = swapped ? page.height : page.width, dispH = swapped ? page.width : page.height;
           const kb = Math.max(1, Math.round((page.baseByteSize || 0) / 1024));
-
           const card = document.createElement('div');
           card.className = 'page-card';
-          card.draggable = true;
-          card.dataset.id = page.id;
+          card.draggable = true; card.dataset.id = page.id;
           card.innerHTML = `
             <button type="button" data-action="edit" class="page-thumb-btn" title="Ouvrir l'éditeur">
               <img src="${page.thumbUrl}" alt="Page ${index + 1}" />
@@ -2784,7 +2205,6 @@
               <button type="button" data-action="delete" class="btn-icon danger" title="Supprimer">✕</button>
             </div>
           `;
-
           card.addEventListener('click', async (e) => {
             const btn = e.target.closest('[data-action]');
             if (!btn) return;
@@ -2793,28 +2213,23 @@
             if (idx === -1) return;
             if (action === 'up' && idx > 0) {
               [state.pages[idx - 1], state.pages[idx]] = [state.pages[idx], state.pages[idx - 1]];
-              renderPagesList();
+              persistDraftPages(); renderPagesList();
             } else if (action === 'down' && idx < state.pages.length - 1) {
               [state.pages[idx + 1], state.pages[idx]] = [state.pages[idx], state.pages[idx + 1]];
-              renderPagesList();
+              persistDraftPages(); renderPagesList();
             } else if (action === 'rotate') {
               page.rotation = (page.rotation + 90) % 360;
               page.thumbUrl = await generateThumbnail(page);
-              renderPagesList();
+              persistDraftPages(); renderPagesList();
             } else if (action === 'edit') {
               openEditor(page.id);
             } else if (action === 'delete') {
               state.pages.splice(idx, 1);
-              renderPagesList();
-              renderHomeDashboard();
+              persistDraftPages(); renderPagesList(); renderHomeDashboard();
             }
           });
-
           card.addEventListener('dragstart', () => { state.draggedId = page.id; card.classList.add('dragging'); });
-          card.addEventListener('dragend', () => {
-            state.draggedId = null; card.classList.remove('dragging');
-            el.pagesContainer.querySelectorAll('.drag-target').forEach((c) => c.classList.remove('drag-target'));
-          });
+          card.addEventListener('dragend', () => { state.draggedId = null; card.classList.remove('dragging'); el.pagesContainer.querySelectorAll('.drag-target').forEach((c) => c.classList.remove('drag-target')); });
           card.addEventListener('dragover', (e) => { if (!state.draggedId || state.draggedId === page.id) return; e.preventDefault(); card.classList.add('drag-target'); });
           card.addEventListener('dragleave', () => card.classList.remove('drag-target'));
           card.addEventListener('drop', (e) => {
@@ -2825,63 +2240,48 @@
             if (fromIdx === -1 || toIdx === -1) return;
             const [moved] = state.pages.splice(fromIdx, 1);
             state.pages.splice(toIdx, 0, moved);
-            renderPagesList();
+            persistDraftPages(); renderPagesList();
           });
-
           el.pagesContainer.appendChild(card);
         });
       }
 
       // ============================================================
-      // History View with Class Filter Chips
+      // History View
       // ============================================================
-      function escapeHtml(str) {
-        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      }
-
       function renderHistory() {
         el.historyCount.textContent = String(state.history.length);
         el.clearHistoryBtn.classList.toggle('hidden', state.history.length === 0);
-
-        // Class filter chips
         el.historyFilterChips.innerHTML = '';
         ['ALL', ...CLASSES].forEach((cls) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `filter-chip${state.historyFilterClass === cls ? ' active' : ''}`;
           btn.textContent = cls === 'ALL' ? `Toutes (${state.history.length})` : cls;
-          btn.addEventListener('click', () => {
-            state.historyFilterClass = cls;
-            renderHistory();
-          });
+          btn.addEventListener('click', () => { state.historyFilterClass = cls; renderHistory(); });
           el.historyFilterChips.appendChild(btn);
         });
 
-        const filtered =
-          state.historyFilterClass === 'ALL'
-            ? state.history
-            : state.history.filter((item) => item.classe === state.historyFilterClass);
-
+        const filtered = state.historyFilterClass === 'ALL' ? state.history : state.history.filter((item) => item.classe === state.historyFilterClass);
         if (filtered.length === 0) {
           el.historyContainer.innerHTML = `<div class="history-empty">Aucun lot envoyé${state.historyFilterClass !== 'ALL' ? ` pour ${escapeHtml(state.historyFilterClass)}` : ''} pour le moment.</div>`;
           return;
         }
-
         const rows = filtered.map((item) => {
           const fileCell = item.fileUrl
-            ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--link);text-decoration:none;font-weight:600;">${escapeHtml(item.fileName)}</a>`
+            ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--link);text-decoration:none;font-weight:700;">${escapeHtml(item.fileName)}</a>`
             : `<span>${escapeHtml(item.fileName)}</span>`;
+          const lotBadge = item.onlyFinalize ? 'Clôture ✓' : `Lot ${item.lot}${item.finalized ? ' ✓' : ''}`;
           return `
             <tr>
               <td style="color:var(--muted);font-variant-numeric:tabular-nums;">${escapeHtml(item.dateStr)}</td>
               <td><strong>${escapeHtml(item.classe)}</strong></td>
               <td>${escapeHtml(item.evaluation || '—')}</td>
-              <td><span class="filter-pill">Lot ${escapeHtml(item.lot)}</span></td>
+              <td><span class="filter-pill">${escapeHtml(lotBadge)}</span></td>
               <td>${fileCell}</td>
             </tr>
           `;
         }).join('');
-
         el.historyContainer.innerHTML = `
           <table class="history-table">
             <thead>
@@ -2898,17 +2298,15 @@
         `;
       }
 
-      function addHistoryEntry({ classe, evaluation, lot, fileName, fileUrl }) {
+      function addHistoryEntry({ classe, evaluation, lot, fileName, fileUrl, pageCount = 0, sizeStr = '', finalized = false, onlyFinalize = false }) {
         const dateStr = new Date().toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-        state.history.unshift({ dateStr, classe, evaluation, lot, fileName, fileUrl: fileUrl || '' });
-        if (state.history.length > 100) state.history.length = 100;
-        persistHistory();
-        renderHistory();
-        renderHomeDashboard();
+        state.history.unshift({ dateStr, classe, evaluation, lot, fileName, fileUrl: fileUrl || '', pageCount, sizeStr, finalized, onlyFinalize });
+        if (state.history.length > 120) state.history.length = 120;
+        persistHistory(); renderHistory(); renderSessionTracker(); renderHomeDashboard();
       }
 
       // ============================================================
-      // Page Editor Modal
+      // Modals (Editor, Settings, Secret Prompt)
       // ============================================================
       async function openEditor(pageId) {
         const idx = state.pages.findIndex((p) => p.id === pageId);
@@ -2917,18 +2315,15 @@
         state.editingPageId = pageId;
         state.editorDraft = { baseJpegDataUrl: p.baseJpegDataUrl, rotation: p.rotation, filter: p.filter, brightness: p.brightness, contrast: p.contrast };
         el.editorTitle.textContent = `Éditer la page ${idx + 1}`;
-        syncEditorControls();
-        el.editorModal.classList.remove('hidden');
+        syncEditorControls(); el.editorModal.classList.remove('hidden');
         await drawEditorPreview();
       }
       function closeEditor() { state.editingPageId = null; state.editorDraft = null; el.editorModal.classList.add('hidden'); }
       function syncEditorControls() {
         const d = state.editorDraft; if (!d) return;
         el.editorFilter.value = d.filter;
-        el.editorBrightness.value = String(d.brightness);
-        el.editorBrightnessVal.textContent = d.brightness > 0 ? `+${d.brightness}` : String(d.brightness);
-        el.editorContrast.value = String(d.contrast);
-        el.editorContrastVal.textContent = d.contrast > 0 ? `+${d.contrast}` : String(d.contrast);
+        el.editorBrightness.value = String(d.brightness); el.editorBrightnessVal.textContent = d.brightness > 0 ? `+${d.brightness}` : String(d.brightness);
+        el.editorContrast.value = String(d.contrast); el.editorContrastVal.textContent = d.contrast > 0 ? `+${d.contrast}` : String(d.contrast);
       }
       async function drawEditorPreview() {
         if (!state.editorDraft) return;
@@ -2938,19 +2333,12 @@
         releaseCanvas(rendered);
       }
 
-      // ============================================================
-      // Settings & Secret Modals
-      // ============================================================
       function switchSettingsTab(tabName) {
-        el.settingsModal.querySelectorAll('[role="tab"]').forEach((btn) => {
-          btn.setAttribute('aria-selected', btn.dataset.tab === tabName ? 'true' : 'false');
-        });
+        el.settingsModal.querySelectorAll('[role="tab"]').forEach((btn) => btn.setAttribute('aria-selected', btn.dataset.tab === tabName ? 'true' : 'false'));
         el.tabPanelAppsScript.classList.toggle('hidden', tabName !== 'appsscript');
         el.tabPanelPhone.classList.toggle('hidden', tabName !== 'phone');
         el.tabPanelGemini.classList.toggle('hidden', tabName !== 'gemini');
-        el.tabPanelDrive.classList.toggle('hidden', tabName !== 'drive');
       }
-
       function openSettingsModal(initialTab = 'appsscript') {
         const s = state.settings;
         el.cfgAppsScriptUrl.value = s.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL;
@@ -2968,25 +2356,18 @@
       }
       function closeSettingsModal() { el.settingsModal.classList.add('hidden'); }
 
-      function openSecretModal(errorMessage = '') {
+      function openSecretModal(errorMessage = '', pendingAction = 'send') {
+        state.pendingSecretAction = pendingAction;
         el.secretPromptInput.value = '';
-        if (errorMessage) {
-          el.secretPromptError.textContent = errorMessage;
-          el.secretPromptError.classList.remove('hidden');
-        } else {
-          el.secretPromptError.textContent = '';
-          el.secretPromptError.classList.add('hidden');
-        }
+        if (errorMessage) { el.secretPromptError.textContent = errorMessage; el.secretPromptError.classList.remove('hidden'); }
+        else { el.secretPromptError.textContent = ''; el.secretPromptError.classList.add('hidden'); }
         el.secretModal.classList.remove('hidden');
         setTimeout(() => el.secretPromptInput.focus(), 40);
       }
-      function closeSecretModal() {
-        el.secretModal.classList.add('hidden');
-        el.secretPromptInput.value = '';
-      }
+      function closeSecretModal() { el.secretModal.classList.add('hidden'); el.secretPromptInput.value = ''; }
 
       // ============================================================
-      // Pure-JS PDF 1.4 Engine + Pure Base64 Conversion
+      // Pure-JS PDF 1.4 Engine + Pure Base64
       // ============================================================
       function dataUrlToUint8Array(dataUrl) {
         const bin = atob(dataUrl.split(',')[1]);
@@ -2994,20 +2375,18 @@
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return bytes;
       }
-
       function blobToPureBase64(blob) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onloadend = () => {
-            if (typeof reader.result !== 'string') { reject(new Error('Échec de conversion Base64')); return; }
+            if (typeof reader.result !== 'string') { reject(new Error('Échec Base64')); return; }
             const idx = reader.result.indexOf(',');
             resolve(idx >= 0 ? reader.result.slice(idx + 1) : reader.result);
           };
-          reader.onerror = () => reject(new Error('Erreur de lecture du PDF en Base64'));
+          reader.onerror = () => reject(new Error('Erreur de lecture Base64'));
           reader.readAsDataURL(blob);
         });
       }
-
       function encodePdfUtf16Hex(str) {
         let hex = 'FEFF';
         for (let i = 0; i < str.length; i++) hex += str.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0');
@@ -3020,101 +2399,61 @@
         let byteOffset = 0;
         const writeBytes = (u8) => { chunks.push(u8); byteOffset += u8.length; };
         const writeStr = (str) => writeBytes(encoder.encode(str));
-
         writeStr('%PDF-1.4\n');
         writeBytes(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
-
-        const totalPages = pageEntries.length;
-        const totalObjects = 4 + totalPages * 3;
+        const totalPages = pageEntries.length, totalObjects = 4 + totalPages * 3;
         const offsets = new Array(totalObjects + 1).fill(0);
         const beginObj = (id) => { offsets[id] = byteOffset; writeStr(`${id} 0 obj\n`); };
         const endObj = () => writeStr('\nendobj\n');
-
         beginObj(1); writeStr('<< /Type /Catalog /Pages 2 0 R >>'); endObj();
         const kids = Array.from({ length: totalPages }, (_, i) => `${5 + i * 3 + 2} 0 R`).join(' ');
         beginObj(2); writeStr(`<< /Type /Pages /Kids [ ${kids} ] /Count ${totalPages} >>`); endObj();
         beginObj(3); writeStr('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'); endObj();
-
         const now = new Date();
         const pdfDate = 'D:' + now.getUTCFullYear() + String(now.getUTCMonth() + 1).padStart(2, '0') + String(now.getUTCDate()).padStart(2, '0') + String(now.getUTCHours()).padStart(2, '0') + String(now.getUTCMinutes()).padStart(2, '0') + String(now.getUTCSeconds()).padStart(2, '0') + 'Z';
-        beginObj(4);
-        writeStr(`<< /Title ${encodePdfUtf16Hex(options.title || 'Document Scan')} /Creator (CamScan PDF) /Producer (CamScan PDF Pure JS Engine) /CreationDate (${pdfDate}) >>`);
-        endObj();
-
+        beginObj(4); writeStr(`<< /Title ${encodePdfUtf16Hex(options.title || 'Document Scan')} /Creator (CamScan PDF) /Producer (CamScan PDF Pure JS Engine) /CreationDate (${pdfDate}) >>`); endObj();
         const marginMap = { none: 0, small: 22.68, normal: 42.52 };
         const baseMargin = options.pageSize === 'fit' ? 0 : (marginMap[options.margin] ?? 22.68);
-
         for (let i = 0; i < totalPages; i++) {
-          const entry = pageEntries[i];
-          const imgObjId = 5 + i * 3;
-          const contentObjId = 5 + i * 3 + 1;
-          const pageObjId = 5 + i * 3 + 2;
-
+          const entry = pageEntries[i], imgObjId = 5 + i * 3, contentObjId = 5 + i * 3 + 1, pageObjId = 5 + i * 3 + 2;
           let pageW, pageH;
           if (options.pageSize === 'fit') {
             pageW = 595.28; pageH = pageW * (entry.height / entry.width);
             if (pageH > 14000) { pageW *= 14000 / pageH; pageH = 14000; }
           } else {
-            const shortSide = options.pageSize === 'letter' ? 612 : 595.28;
-            const longSide = options.pageSize === 'letter' ? 792 : 841.89;
+            const shortSide = options.pageSize === 'letter' ? 612 : 595.28, longSide = options.pageSize === 'letter' ? 792 : 841.89;
             const isLandscape = options.orientation === 'landscape' || (options.orientation === 'auto' && entry.width > entry.height);
-            pageW = isLandscape ? longSide : shortSide;
-            pageH = isLandscape ? shortSide : longSide;
+            pageW = isLandscape ? longSide : shortSide; pageH = isLandscape ? shortSide : longSide;
           }
-
           const footerExtra = options.includePageNumbers ? 16 : 0;
-          const marginX = Math.min(baseMargin, pageW * 0.2);
-          const marginTop = Math.min(baseMargin, pageH * 0.2);
-          const marginBottom = Math.min(baseMargin + footerExtra, pageH * 0.25);
-          const availW = Math.max(10, pageW - marginX * 2);
-          const availH = Math.max(10, pageH - marginTop - marginBottom);
+          const marginX = Math.min(baseMargin, pageW * 0.2), marginTop = Math.min(baseMargin, pageH * 0.2), marginBottom = Math.min(baseMargin + footerExtra, pageH * 0.25);
+          const availW = Math.max(10, pageW - marginX * 2), availH = Math.max(10, pageH - marginTop - marginBottom);
           const scale = Math.min(availW / entry.width, availH / entry.height);
-          const drawW = entry.width * scale;
-          const drawH = entry.height * scale;
-          const drawX = marginX + (availW - drawW) / 2;
-          const drawY = marginBottom + (availH - drawH) / 2;
-
-          beginObj(imgObjId);
-          writeStr(`<< /Type /XObject /Subtype /Image /Width ${entry.width} /Height ${entry.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${entry.jpegBytes.length} >>\nstream\n`);
-          writeBytes(entry.jpegBytes);
-          writeStr('\nendstream');
-          endObj();
-
+          const drawW = entry.width * scale, drawH = entry.height * scale;
+          const drawX = marginX + (availW - drawW) / 2, drawY = marginBottom + (availH - drawH) / 2;
+          beginObj(imgObjId); writeStr(`<< /Type /XObject /Subtype /Image /Width ${entry.width} /Height ${entry.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${entry.jpegBytes.length} >>\nstream\n`); writeBytes(entry.jpegBytes); writeStr('\nendstream'); endObj();
           let streamText = `q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm\n/Im1 Do\nQ\n`;
-          if (options.includePageNumbers) {
-            const label = `${i + 1} / ${totalPages}`;
-            const textX = Math.max(10, (pageW - label.length * 4.8) / 2);
-            streamText += `BT\n/F1 9 Tf\n0.42 0.42 0.42 rg\n${textX.toFixed(2)} 10 Td\n(${label}) Tj\nET\n`;
-          }
+          if (options.includePageNumbers) { const label = `${i + 1} / ${totalPages}`; streamText += `BT\n/F1 9 Tf\n0.42 0.42 0.42 rg\n${Math.max(10, (pageW - label.length * 4.8) / 2).toFixed(2)} 10 Td\n(${label}) Tj\nET\n`; }
           const streamBytes = encoder.encode(streamText);
-          beginObj(contentObjId);
-          writeStr(`<< /Length ${streamBytes.length} >>\nstream\n`);
-          writeBytes(streamBytes);
-          writeStr('endstream');
-          endObj();
-
-          beginObj(pageObjId);
-          writeStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /XObject << /Im1 ${imgObjId} 0 R >> /Font << /F1 3 0 R >> >> /Contents ${contentObjId} 0 R >>`);
-          endObj();
+          beginObj(contentObjId); writeStr(`<< /Length ${streamBytes.length} >>\nstream\n`); writeBytes(streamBytes); writeStr('endstream'); endObj();
+          beginObj(pageObjId); writeStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /XObject << /Im1 ${imgObjId} 0 R >> /Font << /F1 3 0 R >> >> /Contents ${contentObjId} 0 R >>`); endObj();
         }
-
         const xrefOffset = byteOffset;
         writeStr(`xref\n0 ${totalObjects + 1}\n0000000000 65535 f \r\n`);
         for (let id = 1; id <= totalObjects; id++) writeStr(`${String(offsets[id]).padStart(10, '0')} 00000 n \r\n`);
         writeStr(`trailer\n<< /Size ${totalObjects + 1} /Root 1 0 R /Info 4 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
-
         return new Blob(chunks, { type: 'application/pdf' });
       }
 
-      async function generatePdfArtifact(forcedBaseName = null) {
+      async function generatePdfArtifact(forcedBaseName = null, pagesOverride = null) {
+        const srcPages = pagesOverride || state.pages;
         const quality = parseFloat(el.pdfQuality.value) || 0.78;
         const entries = [];
-        for (let i = 0; i < state.pages.length; i++) {
-          const page = state.pages[i];
+        for (let i = 0; i < srcPages.length; i++) {
+          const page = srcPages[i];
           const untouched = page.rotation === 0 && page.filter === 'original' && page.brightness === 0 && page.contrast === 0 && Math.abs(quality - 0.78) < 0.02;
-          if (untouched) {
-            entries.push({ width: page.width, height: page.height, jpegBytes: dataUrlToUint8Array(page.baseJpegDataUrl) });
-          } else {
+          if (untouched) { entries.push({ width: page.width, height: page.height, jpegBytes: dataUrlToUint8Array(page.baseJpegDataUrl) }); }
+          else {
             const rendered = await renderPageToCanvas(page, 1600);
             const jpegDataUrl = rendered.toDataURL('image/jpeg', quality);
             const w = rendered.width, h = rendered.height;
@@ -3124,21 +2463,16 @@
         }
         const rawName = (forcedBaseName || el.pdfFileName.value || 'document_scan').trim().replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, '_') || 'document_scan';
         const fileName = `${rawName}.pdf`;
-        const blob = buildPdfBlob(entries, {
-          title: rawName, pageSize: el.pdfPageSize.value, orientation: el.pdfOrientation.value,
-          margin: el.pdfMargin.value, includePageNumbers: el.pdfPageNumbers.checked,
-        });
+        const blob = buildPdfBlob(entries, { title: rawName, pageSize: el.pdfPageSize.value, orientation: el.pdfOrientation.value, margin: el.pdfMargin.value, includePageNumbers: el.pdfPageNumbers.checked });
         if (state.lastPdfUrl) URL.revokeObjectURL(state.lastPdfUrl);
         state.lastPdfUrl = URL.createObjectURL(blob);
         const kb = Math.round(blob.size / 1024);
         const sizeStr = kb >= 1024 ? `${(kb / 1024).toFixed(2)} Mo` : `${kb} Ko`;
-        const file = new File([blob], fileName, { type: 'application/pdf' });
-        return { blob, file, fileName, baseName: rawName, sizeStr, url: state.lastPdfUrl };
+        return { blob, file: new File([blob], fileName, { type: 'application/pdf' }), fileName, baseName: rawName, sizeStr, url: state.lastPdfUrl };
       }
 
       function triggerDownload(url, fileName) {
-        const a = document.createElement('a');
-        a.href = url; a.download = fileName;
+        const a = document.createElement('a'); a.href = url; a.download = fileName;
         document.body.appendChild(a); a.click(); a.remove();
       }
 
@@ -3155,7 +2489,7 @@
       }
 
       // ============================================================
-      // Send Lot to Google Drive via Google Apps Script (Session Secret)
+      // Apps Script Actions: Send Lot, Auto-Split <= 8.5 Mo, Finalize Gmail
       // ============================================================
       function isInvalidSecretError(message, httpStatus) {
         if (httpStatus === 401 || httpStatus === 403) return true;
@@ -3164,105 +2498,96 @@
 
       async function sendLotToAppsScript(providedSecret = null) {
         if (state.pages.length === 0 || state.busy || state.importing) return;
-
         const { classe, evaluation, lot } = getCurrentClassLot();
         if (!classe) {
-          el.lotClassSelect.classList.add('invalid');
-          el.lotClassSelect.focus();
+          el.lotClassSelect.classList.add('invalid'); el.lotClassSelect.focus();
           showActionResult('error', 'Classe obligatoire', "Sélectionnez une classe dans « Réglages du lot » avant d'envoyer sur Google Drive.");
           return;
         }
-
-        const scriptUrl = (state.settings.appsScriptUrl || '').trim();
-        if (!scriptUrl) {
-          showActionResult('error', 'URL Google Apps Script manquante', "Renseignez votre URL Google Apps Script dans les Paramètres avant d'envoyer.", [
-            { label: 'Ouvrir les Paramètres', onClick: () => openSettingsModal('appsscript') },
+        if (getEstimatedLotBytes() >= HARD_MAX_BYTES) {
+          showActionResult('error', 'Lot supérieur à 10 Mo', "Ce lot dépasse la limite de 10 Mo pour Drive/Gemini. Utilisez « Auto-découper et envoyer (≤ 8,5 Mo) ».", [
+            { label: 'Auto-découper et envoyer (≤ 8,5 Mo)', onClick: () => autoSplitAndSend() },
           ]);
-          openSettingsModal('appsscript');
           return;
         }
-
+        const scriptUrl = (state.settings.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL).trim();
         const secret = (providedSecret !== null ? String(providedSecret) : getSessionSecret()).trim();
-        if (!secret) {
-          openSecretModal();
-          return;
-        }
+        if (!secret) { openSecretModal('', 'send'); return; }
 
         hideActionResult();
-        state.busy = true;
-        updateCountsAndButtons();
+        state.busy = true; updateCountsAndButtons();
         el.sendLotDriveLabel.textContent = `Envoi du Lot ${lot} (${classe})…`;
         el.uploadStatusText.textContent = `Envoi du Lot ${lot} (${classe}) vers Google Drive…`;
         el.uploadStatusBox.classList.remove('hidden');
         await new Promise((r) => setTimeout(r, 30));
 
         let promptSecretAgainMsg = '';
-
         try {
           const baseName = buildLotFileBaseName(classe, evaluation, lot);
           const pdf = await generatePdfArtifact(baseName);
+          if (pdf.blob.size >= HARD_MAX_BYTES) {
+            throw new Error(`Le PDF généré pèse ${formatMbFr(pdf.blob.size)} Mo (> 10 Mo). Utilisez l'auto-découpage ≤ 8,5 Mo.`);
+          }
           const pdfBase64 = await blobToPureBase64(pdf.blob);
+          const wantFinalize = Boolean(el.finalizeEvalCheckbox && el.finalizeEvalCheckbox.checked);
+          const sentPages = state.pages.length;
 
           const response = await fetch(scriptUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ secret, classe, evaluation, lot, fileName: pdf.fileName, pdfBase64 }),
+            body: JSON.stringify({
+              secret, classe, evaluation, lot,
+              fileName: pdf.fileName, pdfBase64,
+              pageCount: sentPages,
+              finalizeEvaluation: wantFinalize,
+            }),
           });
 
           const rawText = await response.text();
           let data = null;
-          try { data = JSON.parse(rawText); } catch {
-            throw new Error(`Réponse inattendue du serveur (HTTP ${response.status}) : ${rawText.slice(0, 160) || 'vide'}`);
-          }
-
+          try { data = JSON.parse(rawText); } catch { throw new Error(`Réponse inattendue du serveur (HTTP ${response.status}) : ${rawText.slice(0, 160) || 'vide'}`); }
           if (!response.ok || !data || data.ok !== true) {
-            const errMsg = (data && (data.error || data.message)) || `Erreur serveur (HTTP ${response.status})`;
-            const err = new Error(errMsg);
-            err.httpStatus = response.status;
-            throw err;
+            const err = new Error((data && (data.error || data.message)) || `Erreur serveur (HTTP ${response.status})`);
+            err.httpStatus = response.status; throw err;
           }
 
           setSessionSecret(secret);
-
           state.pages = [];
+          persistDraftPages();
           state.classLots[classe].lot = lot + 1;
           state.manualFileNameEdited = false;
+          if (el.finalizeEvalCheckbox) el.finalizeEvalCheckbox.checked = false;
           persistClassLots();
 
           const fileUrl = data.fileUrl || data.url || data.webViewLink || '';
-          addHistoryEntry({ classe, evaluation, lot, fileName: pdf.fileName, fileUrl });
+          addHistoryEntry({ classe, evaluation, lot, fileName: pdf.fileName, fileUrl, pageCount: sentPages, sizeStr: pdf.sizeStr, finalized: wantFinalize });
+          syncLotUI(); renderPagesList();
 
-          syncLotUI();
-          renderPagesList();
-
-          showToast(`Lot ${lot} de ${classe} envoyé !`);
+          showToast(wantFinalize ? `Lot ${lot} envoyé et évaluation clôturée !` : `Lot ${lot} de ${classe} envoyé !`);
           showActionResult(
             'success',
-            `Lot ${lot} de ${classe} envoyé dans Google Drive !`,
-            `Fichier « ${pdf.fileName} » (${pdf.sizeStr}) enregistré. Le compteur est prêt pour le Lot ${lot + 1}.`,
+            wantFinalize ? `Lot ${lot} envoyé et évaluation CLÔTURÉE !` : `Lot ${lot} de ${classe} envoyé dans Google Drive !`,
+            wantFinalize
+              ? `Fichier « ${pdf.fileName} » (${pdf.sizeStr}) + e-mail Gmail [CAMSCAN_PRET] envoyés pour lancer la correction globale.`
+              : `Fichier « ${pdf.fileName} » (${pdf.sizeStr}) enregistré. Le compteur est prêt pour le Lot ${lot + 1}.`,
             [
-              fileUrl ? { label: 'Ouvrir le PDF dans Drive', href: fileUrl } : { label: 'Ouvrir mon dossier Drive', href: getDriveTargetUrl() },
-              { label: 'Voir l\'historique', onClick: () => navigateTo('history') },
+              fileUrl ? { label: 'Ouvrir dans Drive', href: fileUrl } : { label: 'Ouvrir mon dossier Drive', href: getDriveTargetUrl() },
+              { label: "Voir l'historique", onClick: () => navigateTo('history') },
             ]
           );
         } catch (err) {
           const exactErr = err && err.message ? err.message : String(err);
           const badSecret = isInvalidSecretError(exactErr, err && err.httpStatus);
-          if (badSecret) {
-            setSessionSecret('');
-            promptSecretAgainMsg = exactErr;
-          }
+          if (badSecret) { setSessionSecret(''); promptSecretAgainMsg = exactErr; }
           showToast(badSecret ? exactErr : "Échec de l'envoi — photos conservées");
           showActionResult(
             'error',
             badSecret ? 'Code secret invalide (vos photos sont conservées)' : "Échec de l'envoi vers Google Drive (vos photos sont conservées)",
             exactErr,
             [
-              badSecret
-                ? { label: 'Ressaisir le code secret', onClick: () => openSecretModal(exactErr) }
-                : { label: 'Vérifier les Paramètres', onClick: () => openSettingsModal('appsscript') },
-              { label: 'Télécharger le PDF en secours', onClick: () => runSecondaryDestination('local') },
-            ]
+              badSecret ? { label: 'Ressaisir le code secret', onClick: () => openSecretModal(exactErr, 'send') } : null,
+              { label: 'Télécharger en secours', onClick: () => runSecondaryDestination('local') },
+            ].filter(Boolean)
           );
         } finally {
           state.busy = false;
@@ -3270,18 +2595,154 @@
           el.sendLotDriveLabel.textContent = 'Envoyer le lot sur Drive';
           updateCountsAndButtons();
         }
+        if (promptSecretAgainMsg) openSecretModal(promptSecretAgainMsg, 'send');
+      }
 
-        if (promptSecretAgainMsg) openSecretModal(promptSecretAgainMsg);
+      async function finalizeEvaluationOnly(providedSecret = null) {
+        if (state.busy || state.importing) return;
+        const { classe, evaluation, lot } = getCurrentClassLot();
+        if (!classe) { showToast("Choisissez d'abord une classe"); return; }
+        const scriptUrl = (state.settings.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL).trim();
+        const secret = (providedSecret !== null ? String(providedSecret) : getSessionSecret()).trim();
+        if (!secret) { openSecretModal('', 'finalize'); return; }
+
+        hideActionResult();
+        state.busy = true; updateCountsAndButtons();
+        el.uploadStatusText.textContent = `Clôture et envoi Gmail [CAMSCAN_PRET] pour ${classe}…`;
+        el.uploadStatusBox.classList.remove('hidden');
+
+        let promptSecretAgainMsg = '';
+        try {
+          const lastSentLot = Math.max(1, lot - 1);
+          const response = await fetch(scriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              secret, classe, evaluation,
+              lot: lastSentLot,
+              onlyFinalize: true,
+              finalizeEvaluation: true,
+            }),
+          });
+          const rawText = await response.text();
+          let data = null;
+          try { data = JSON.parse(rawText); } catch { throw new Error(`Réponse inattendue (HTTP ${response.status})`); }
+          if (!response.ok || !data || data.ok !== true) {
+            const err = new Error((data && (data.error || data.message)) || `Erreur HTTP ${response.status}`);
+            err.httpStatus = response.status; throw err;
+          }
+          setSessionSecret(secret);
+          addHistoryEntry({ classe, evaluation, lot: lastSentLot, fileName: 'PRET_POUR_CORRECTION.txt', fileUrl: data.fileUrl || '', finalized: true, onlyFinalize: true });
+          showToast('Évaluation clôturée + Gmail prévenu !');
+          showActionResult(
+            'success',
+            'Évaluation clôturée — Gmail prévenu !',
+            `Le signal [CAMSCAN_PRET] a été envoyé pour « ${classe} — ${evaluation || 'Évaluation'} » (${lastSentLot} lot${lastSentLot > 1 ? 's' : ''}) afin de lancer la correction globale.`
+          );
+        } catch (err) {
+          const exactErr = err && err.message ? err.message : String(err);
+          const badSecret = isInvalidSecretError(exactErr, err && err.httpStatus);
+          if (badSecret) { setSessionSecret(''); promptSecretAgainMsg = exactErr; }
+          showActionResult('error', 'Échec de la clôture', exactErr);
+        } finally {
+          state.busy = false;
+          el.uploadStatusBox.classList.add('hidden');
+          updateCountsAndButtons();
+        }
+        if (promptSecretAgainMsg) openSecretModal(promptSecretAgainMsg, 'finalize');
+      }
+
+      async function autoSplitAndSend(providedSecret = null) {
+        if (state.pages.length < 2 || state.busy || state.importing) return;
+        const { classe, evaluation } = getCurrentClassLot();
+        if (!classe) { showToast('Choisissez une classe'); return; }
+        const scriptUrl = (state.settings.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL).trim();
+        const secret = (providedSecret !== null ? String(providedSecret) : getSessionSecret()).trim();
+        if (!secret) { openSecretModal('', 'autosplit'); return; }
+
+        // Split pages into chunks <= 8.2 Mo each
+        const CHUNK_LIMIT = 8.2 * 1024 * 1024;
+        const chunks = [];
+        let cur = [], curBytes = 12000;
+        for (const p of state.pages) {
+          const pb = (p.baseByteSize || 180000) + 1400;
+          if (cur.length > 0 && curBytes + pb > CHUNK_LIMIT) {
+            chunks.push(cur); cur = [p]; curBytes = 12000 + pb;
+          } else { cur.push(p); curBytes += pb; }
+        }
+        if (cur.length) chunks.push(cur);
+
+        const wantFinalize = Boolean(el.finalizeEvalCheckbox && el.finalizeEvalCheckbox.checked);
+        hideActionResult();
+        state.busy = true; updateCountsAndButtons();
+        el.uploadStatusBox.classList.remove('hidden');
+
+        let promptSecretAgainMsg = '';
+        try {
+          for (let c = 0; c < chunks.length; c++) {
+            const curLot = state.classLots[classe].lot;
+            const isLast = c === chunks.length - 1;
+            el.uploadStatusText.textContent = `Envoi automatique du Lot ${curLot} (${c + 1}/${chunks.length} — ${chunks[c].length} pages)…`;
+            const baseName = buildLotFileBaseName(classe, evaluation, curLot);
+            const pdf = await generatePdfArtifact(baseName, chunks[c]);
+            const pdfBase64 = await blobToPureBase64(pdf.blob);
+            const resp = await fetch(scriptUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                secret, classe, evaluation, lot: curLot,
+                fileName: pdf.fileName, pdfBase64,
+                pageCount: chunks[c].length,
+                finalizeEvaluation: wantFinalize && isLast,
+              }),
+            });
+            const rawText = await resp.text();
+            let data = null;
+            try { data = JSON.parse(rawText); } catch { throw new Error(`Réponse inattendue (HTTP ${resp.status})`); }
+            if (!resp.ok || !data || data.ok !== true) {
+              const err = new Error((data && (data.error || data.message)) || `Erreur HTTP ${resp.status}`);
+              err.httpStatus = resp.status; throw err;
+            }
+            setSessionSecret(secret);
+            state.classLots[classe].lot = curLot + 1;
+            persistClassLots();
+            addHistoryEntry({ classe, evaluation, lot: curLot, fileName: pdf.fileName, fileUrl: data.fileUrl || '', pageCount: chunks[c].length, sizeStr: pdf.sizeStr, finalized: wantFinalize && isLast });
+            // Remove sent chunk from draft immediately so partial progress is safe!
+            state.pages = state.pages.slice(chunks[c].length);
+            persistDraftPages();
+          }
+          state.pages = [];
+          persistDraftPages();
+          if (el.finalizeEvalCheckbox) el.finalizeEvalCheckbox.checked = false;
+          syncLotUI(); renderPagesList();
+          showToast(`${chunks.length} lots ≤ 8,5 Mo envoyés !`);
+          showActionResult(
+            'success',
+            `${chunks.length} lots envoyés automatiquement !`,
+            wantFinalize
+              ? 'Tous les lots (≤ 8,5 Mo chacun) et le signal Gmail [CAMSCAN_PRET] ont été envoyés.'
+              : 'Tous les lots (≤ 8,5 Mo chacun) ont été enregistrés dans Google Drive.'
+          );
+        } catch (err) {
+          const exactErr = err && err.message ? err.message : String(err);
+          const badSecret = isInvalidSecretError(exactErr, err && err.httpStatus);
+          if (badSecret) { setSessionSecret(''); promptSecretAgainMsg = exactErr; }
+          renderPagesList();
+          showActionResult('error', 'Erreur lors du découpage automatique (photos restantes conservées)', exactErr);
+        } finally {
+          state.busy = false;
+          el.uploadStatusBox.classList.add('hidden');
+          updateCountsAndButtons();
+        }
+        if (promptSecretAgainMsg) openSecretModal(promptSecretAgainMsg, 'autosplit');
       }
 
       async function runSecondaryDestination(action) {
         if (!state.pages.length || state.busy || state.importing) return;
-        state.busy = true;
-        updateCountsAndButtons();
+        state.busy = true; updateCountsAndButtons();
         const orig = el.generatePdfLabel.textContent;
         el.generatePdfLabel.textContent = 'Génération du PDF…';
         await new Promise((r) => setTimeout(r, 30));
-
         try {
           const pdf = await generatePdfArtifact();
           if (action === 'preview') {
@@ -3304,9 +2765,7 @@
             if (res.status === 'shared') { showToast(`PDF partagé (${pdf.sizeStr})`); return; }
             if (res.status === 'cancelled') { showToast('Partage annulé'); return; }
             triggerDownload(pdf.url, pdf.fileName);
-            showActionResult('info', 'Partage mobile non disponible ici', `Le fichier ${pdf.fileName} (${pdf.sizeStr}) a été téléchargé directement.`, [
-              { label: 'Télécharger à nouveau', onClick: () => triggerDownload(pdf.url, pdf.fileName) },
-            ]);
+            showActionResult('info', 'Partage mobile non disponible ici', `Le fichier ${pdf.fileName} (${pdf.sizeStr}) a été téléchargé.`);
             return;
           }
           if (action === 'gemini') {
@@ -3319,77 +2778,35 @@
               if (res.status === 'cancelled') return;
             }
             triggerDownload(pdf.url, pdf.fileName);
-            if (state.settings.geminiMode !== 'native_only' && state.settings.geminiOpenTab) {
-              window.open('https://gemini.google.com/app', '_blank', 'noopener');
-            }
+            if (state.settings.geminiMode !== 'native_only' && state.settings.geminiOpenTab) window.open('https://gemini.google.com/app', '_blank', 'noopener');
             showToast(copied ? 'PDF téléchargé + prompt copié' : 'PDF téléchargé pour Gemini');
             showActionResult('info', `Prêt pour Gemini : ${pdf.fileName} (${pdf.sizeStr})`, copied ? 'Le PDF est téléchargé et votre prompt a été copié.' : 'Le PDF est téléchargé.', [
               { label: 'Ouvrir Gemini', href: 'https://gemini.google.com/app' },
               prompt ? { label: 'Copier le prompt', onClick: async () => { await copyTextToClipboard(prompt); showToast('Prompt copié'); } } : null,
             ].filter(Boolean));
           }
-        } catch (err) {
-          showToast('Erreur lors de la création du PDF');
-          console.error(err);
-        } finally {
-          state.busy = false;
-          el.generatePdfLabel.textContent = orig;
-          applySettingsToMainUI();
-          updateCountsAndButtons();
-        }
+        } catch (err) { showToast('Erreur lors de la création du PDF'); console.error(err); }
+        finally { state.busy = false; el.generatePdfLabel.textContent = orig; applySettingsToMainUI(); updateCountsAndButtons(); }
       }
 
       // ============================================================
       // Event Listeners
       // ============================================================
       el.brandHomeBtn.addEventListener('click', () => navigateTo('home'));
-      el.homeCardScan.addEventListener('click', () => navigateTo('scan'));
-      el.homeCardHistory.addEventListener('click', () => navigateTo('history'));
-      el.homeCardSettings.addEventListener('click', () => openSettingsModal('appsscript'));
+      el.homeHeroScanBtn.addEventListener('click', () => navigateTo('scan'));
       el.homeResumeBtn.addEventListener('click', () => navigateTo('scan'));
       el.backHomeFromScanBtn.addEventListener('click', () => navigateTo('home'));
       el.backHomeFromHistoryBtn.addEventListener('click', () => navigateTo('home'));
-      document.querySelectorAll('.nav-tab').forEach((tab) => {
-        tab.addEventListener('click', () => navigateTo(tab.dataset.nav));
-      });
+      document.querySelectorAll('.nav-tab').forEach((tab) => tab.addEventListener('click', () => navigateTo(tab.dataset.nav)));
 
-      // Lot controls
-      el.lotClassSelect.addEventListener('change', () => {
-        state.settings.selectedClass = el.lotClassSelect.value;
-        state.manualFileNameEdited = false;
-        persistSettings();
-        syncLotUI();
-      });
-      el.lotEvalInput.addEventListener('input', () => {
-        const cls = el.lotClassSelect.value;
-        if (cls && state.classLots[cls]) { state.classLots[cls].evaluation = el.lotEvalInput.value; persistClassLots(); }
-        state.manualFileNameEdited = false;
-        syncLotUI();
-      });
-      el.lotMinusBtn.addEventListener('click', () => {
-        const cls = el.lotClassSelect.value;
-        if (!cls || !state.classLots[cls]) return;
-        state.classLots[cls].lot = Math.max(1, state.classLots[cls].lot - 1);
-        state.manualFileNameEdited = false; persistClassLots(); syncLotUI();
-      });
-      el.lotPlusBtn.addEventListener('click', () => {
-        const cls = el.lotClassSelect.value;
-        if (!cls || !state.classLots[cls]) return;
-        state.classLots[cls].lot += 1;
-        state.manualFileNameEdited = false; persistClassLots(); syncLotUI();
-      });
-      el.lotResetBtn.addEventListener('click', () => {
-        const cls = el.lotClassSelect.value;
-        if (!cls || !state.classLots[cls]) return;
-        state.classLots[cls].lot = 1;
-        state.manualFileNameEdited = false; persistClassLots(); syncLotUI();
-        el.lotEvalInput.focus();
-        showToast(`Compteur de ${cls} remis à Lot 1`);
-      });
+      el.lotClassSelect.addEventListener('change', () => { state.settings.selectedClass = el.lotClassSelect.value; state.manualFileNameEdited = false; persistSettings(); syncLotUI(); });
+      el.lotEvalInput.addEventListener('input', () => { const cls = el.lotClassSelect.value; if (cls && state.classLots[cls]) { state.classLots[cls].evaluation = el.lotEvalInput.value; persistClassLots(); } state.manualFileNameEdited = false; syncLotUI(); });
+      el.lotMinusBtn.addEventListener('click', () => { const cls = el.lotClassSelect.value; if (!cls || !state.classLots[cls]) return; state.classLots[cls].lot = Math.max(1, state.classLots[cls].lot - 1); state.manualFileNameEdited = false; persistClassLots(); syncLotUI(); });
+      el.lotPlusBtn.addEventListener('click', () => { const cls = el.lotClassSelect.value; if (!cls || !state.classLots[cls]) return; state.classLots[cls].lot += 1; state.manualFileNameEdited = false; persistClassLots(); syncLotUI(); });
+      el.lotResetBtn.addEventListener('click', () => { const cls = el.lotClassSelect.value; if (!cls || !state.classLots[cls]) return; state.classLots[cls].lot = 1; state.manualFileNameEdited = false; persistClassLots(); syncLotUI(); el.lotEvalInput.focus(); showToast(`Compteur de ${cls} remis à Lot 1`); });
       el.pdfFileName.addEventListener('input', () => { state.manualFileNameEdited = true; });
-      el.scriptConfigBadgeBtn.addEventListener('click', () => openSettingsModal('appsscript'));
 
-      // Fullscreen Camera listeners
+      // Fullscreen camera
       el.openFullscreenCamBtn.addEventListener('click', () => openFullscreenCamera());
       el.closeFsCamBtn.addEventListener('click', closeFullscreenCamera);
       el.fsDoneBtn.addEventListener('click', closeFullscreenCamera);
@@ -3397,27 +2814,17 @@
       el.fsFallbackNativeBtn.addEventListener('click', () => { closeFullscreenCamera(); el.nativeCameraInput.click(); });
       el.fsFallbackImportBtn.addEventListener('click', () => { closeFullscreenCamera(); el.fileUploadInput.click(); });
       el.fsTorchBtn.addEventListener('click', toggleTorch);
-      el.toggleGridBtn.addEventListener('click', () => {
-        state.showGrid = !state.showGrid;
-        el.gridOverlay.classList.toggle('hidden', !state.showGrid);
-        el.toggleGridBtn.classList.toggle('active', state.showGrid);
-      });
+      el.toggleGridBtn.addEventListener('click', () => { state.showGrid = !state.showGrid; el.gridOverlay.classList.toggle('hidden', !state.showGrid); el.toggleGridBtn.classList.toggle('active', state.showGrid); });
       el.switchCamBtn.addEventListener('click', () => {
         if (state.devices.length > 1 && state.activeDeviceId) {
           const idx = state.devices.findIndex((d) => d.deviceId === state.activeDeviceId);
           openFullscreenCamera(state.devices[(idx + 1) % state.devices.length].deviceId);
-        } else {
-          state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
-          openFullscreenCamera();
-        }
+        } else { state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment'; openFullscreenCamera(); }
       });
       el.captureBtn.addEventListener('click', captureFromVideo);
       el.fsUndoLastBtn.addEventListener('click', () => {
         if (!state.pages.length) return;
-        state.pages.pop();
-        updateFullscreenCameraHUD();
-        updateCountsAndButtons();
-        showToast('Dernière photo retirée');
+        state.pages.pop(); persistDraftPages(); updateCountsAndButtons(); showToast('Dernière photo retirée');
       });
 
       window.addEventListener('keydown', (e) => {
@@ -3426,7 +2833,6 @@
         if (e.code === 'Space' && state.stream) { e.preventDefault(); captureFromVideo(); }
       });
 
-      // Import & Native Camera
       el.idleNativeCamBtn.addEventListener('click', () => el.nativeCameraInput.click());
       el.idleImportBtn.addEventListener('click', () => el.fileUploadInput.click());
       el.closeImportErrorBtn.addEventListener('click', () => el.importErrorBox.classList.add('hidden'));
@@ -3446,24 +2852,21 @@
       el.applyFilterAllBtn.addEventListener('click', async () => {
         const f = el.captureFilterSelect.value;
         for (const p of state.pages) { p.filter = f; p.thumbUrl = await generateThumbnail(p); }
-        renderPagesList();
-        showToast(`Filtre « ${FILTER_LABELS[f]} » appliqué à toutes les pages`);
+        persistDraftPages(); renderPagesList(); showToast(`Filtre « ${FILTER_LABELS[f]} » appliqué à toutes les pages`);
       });
       el.clearAllBtn.addEventListener('click', () => {
-        if (state.settings.confirmClear && !window.confirm('Supprimer toutes les pages du lot ?')) return;
-        state.pages = []; renderPagesList(); renderHomeDashboard(); showToast('Lot vidé');
+        if (state.settings.confirmClear && !window.confirm(`Supprimer les ${state.pages.length} photos de ce lot ?`)) return;
+        state.pages = []; persistDraftPages(); renderPagesList(); renderHomeDashboard(); showToast('Lot vidé');
       });
       el.clearHistoryBtn.addEventListener('click', () => {
         if (!window.confirm("Effacer l'historique des lots envoyés ?")) return;
-        state.history = []; persistHistory(); renderHistory(); renderHomeDashboard();
+        state.history = []; persistHistory(); renderHistory(); renderSessionTracker(); renderHomeDashboard();
       });
 
       [el.pdfPageSize, el.pdfOrientation, el.pdfMargin, el.pdfQuality, el.pdfPageNumbers].forEach((ctrl) => {
         ctrl.addEventListener('change', () => {
-          state.settings.pdfPageSize = el.pdfPageSize.value;
-          state.settings.pdfOrientation = el.pdfOrientation.value;
-          state.settings.pdfMargin = el.pdfMargin.value;
-          state.settings.pdfQuality = el.pdfQuality.value;
+          state.settings.pdfPageSize = el.pdfPageSize.value; state.settings.pdfOrientation = el.pdfOrientation.value;
+          state.settings.pdfMargin = el.pdfMargin.value; state.settings.pdfQuality = el.pdfQuality.value;
           state.settings.pdfPageNumbers = el.pdfPageNumbers.checked;
           persistSettings(); updateCountsAndButtons();
         });
@@ -3471,6 +2874,8 @@
 
       el.headerSendBtn.addEventListener('click', () => sendLotToAppsScript());
       el.sendLotDriveBtn.addEventListener('click', () => sendLotToAppsScript());
+      el.finalizeOnlyBtn.addEventListener('click', () => finalizeEvaluationOnly());
+      el.autoSplitSendBtn.addEventListener('click', () => autoSplitAndSend());
       el.generatePdfBtn.addEventListener('click', () => runSecondaryDestination('local'));
       el.previewPdfBtn.addEventListener('click', () => runSecondaryDestination('preview'));
       el.shareGeminiBtn.addEventListener('click', () => runSecondaryDestination('gemini'));
@@ -3484,51 +2889,43 @@
       el.secretPromptForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const entered = el.secretPromptInput.value.trim();
-        if (!entered) {
-          el.secretPromptError.textContent = 'Veuillez saisir le code secret.';
-          el.secretPromptError.classList.remove('hidden');
-          el.secretPromptInput.focus();
-          return;
-        }
+        if (!entered) { el.secretPromptError.textContent = 'Veuillez saisir le code secret.'; el.secretPromptError.classList.remove('hidden'); el.secretPromptInput.focus(); return; }
+        const action = state.pendingSecretAction;
         closeSecretModal();
-        sendLotToAppsScript(entered);
+        if (action === 'finalize') finalizeEvaluationOnly(entered);
+        else if (action === 'autosplit') autoSplitAndSend(entered);
+        else sendLotToAppsScript(entered);
       });
 
       // Settings Modal
-      el.openSettingsBtn.addEventListener('click', () => openSettingsModal('appsscript'));
-      el.panelSettingsBtn.addEventListener('click', () => openSettingsModal('appsscript'));
       el.closeSettingsBtn.addEventListener('click', closeSettingsModal);
       el.cancelSettingsBtn.addEventListener('click', closeSettingsModal);
       el.settingsModal.addEventListener('click', (e) => { if (e.target === el.settingsModal) closeSettingsModal(); });
-      el.settingsModal.querySelectorAll('[role="tab"]').forEach((btn) => {
-        btn.addEventListener('click', () => switchSettingsTab(btn.dataset.tab));
-      });
+      el.settingsModal.querySelectorAll('[role="tab"]').forEach((btn) => btn.addEventListener('click', () => switchSettingsTab(btn.dataset.tab)));
       el.cfgGeminiPreset.addEventListener('change', (e) => { if (GEMINI_PRESETS[e.target.value]) el.cfgGeminiPrompt.value = GEMINI_PRESETS[e.target.value]; });
       el.cfgGeminiPrompt.addEventListener('input', () => {
         const val = el.cfgGeminiPrompt.value.trim();
         const match = Object.entries(GEMINI_PRESETS).find(([, txt]) => txt === val);
         el.cfgGeminiPreset.value = match ? match[0] : 'custom';
       });
+      el.clearSessionSecretBtn.addEventListener('click', () => {
+        setSessionSecret('');
+        el.cfgAppsScriptSecret.value = '';
+        showToast('Code secret effacé pour cette séance');
+      });
       el.saveSettingsBtn.addEventListener('click', () => {
         state.settings.appsScriptUrl = el.cfgAppsScriptUrl.value.trim() || DEFAULT_APPS_SCRIPT_URL;
         setSessionSecret(el.cfgAppsScriptSecret.value.trim());
-        state.settings.phoneAction = el.cfgPhoneAction.value;
-        state.settings.confirmClear = el.cfgConfirmClear.checked;
-        state.settings.geminiMode = el.cfgGeminiMode.value;
-        state.settings.geminiPreset = el.cfgGeminiPreset.value;
-        state.settings.geminiPrompt = el.cfgGeminiPrompt.value.trim();
-        state.settings.geminiCopyPrompt = el.cfgGeminiCopyPrompt.checked;
-        state.settings.geminiOpenTab = el.cfgGeminiOpenTab.checked;
-        state.settings.driveFolderInput = el.cfgDriveFolder.value.trim();
-        persistSettings(); applySettingsToMainUI(); closeSettingsModal();
-        showToast('Paramètres enregistrés');
+        state.settings.phoneAction = el.cfgPhoneAction.value; state.settings.confirmClear = el.cfgConfirmClear.checked;
+        state.settings.geminiMode = el.cfgGeminiMode.value; state.settings.geminiPreset = el.cfgGeminiPreset.value;
+        state.settings.geminiPrompt = el.cfgGeminiPrompt.value.trim(); state.settings.geminiCopyPrompt = el.cfgGeminiCopyPrompt.checked;
+        state.settings.geminiOpenTab = el.cfgGeminiOpenTab.checked; state.settings.driveFolderInput = el.cfgDriveFolder.value.trim();
+        persistSettings(); applySettingsToMainUI(); closeSettingsModal(); showToast('Paramètres enregistrés');
       });
       el.resetSettingsBtn.addEventListener('click', () => {
         const keepClass = state.settings.selectedClass;
         state.settings = { ...DEFAULT_SETTINGS, selectedClass: keepClass };
-        setSessionSecret('');
-        persistSettings(); applySettingsToMainUI(); openSettingsModal('appsscript');
-        showToast('Paramètres réinitialisés');
+        setSessionSecret(''); persistSettings(); applySettingsToMainUI(); openSettingsModal('appsscript'); showToast('Paramètres réinitialisés');
       });
 
       // Editor Modal
@@ -3537,11 +2934,7 @@
       el.editorContrast.addEventListener('input', (e) => { if (!state.editorDraft) return; state.editorDraft.contrast = parseInt(e.target.value, 10) || 0; syncEditorControls(); drawEditorPreview(); });
       el.editorRotateLeft.addEventListener('click', () => { if (!state.editorDraft) return; state.editorDraft.rotation = (state.editorDraft.rotation + 270) % 360; drawEditorPreview(); });
       el.editorRotateRight.addEventListener('click', () => { if (!state.editorDraft) return; state.editorDraft.rotation = (state.editorDraft.rotation + 90) % 360; drawEditorPreview(); });
-      el.editorResetBtn.addEventListener('click', () => {
-        if (!state.editorDraft) return;
-        state.editorDraft.rotation = 0; state.editorDraft.filter = 'original'; state.editorDraft.brightness = 0; state.editorDraft.contrast = 0;
-        syncEditorControls(); drawEditorPreview();
-      });
+      el.editorResetBtn.addEventListener('click', () => { if (!state.editorDraft) return; state.editorDraft.rotation = 0; state.editorDraft.filter = 'original'; state.editorDraft.brightness = 0; state.editorDraft.contrast = 0; syncEditorControls(); drawEditorPreview(); });
       el.editorCancelBtn.addEventListener('click', closeEditor);
       el.closeEditorBtn.addEventListener('click', closeEditor);
       el.editorModal.addEventListener('click', (e) => { if (e.target === el.editorModal) closeEditor(); });
@@ -3549,13 +2942,12 @@
         const page = state.pages.find((p) => p.id === state.editingPageId);
         if (page && state.editorDraft) {
           Object.assign(page, { rotation: state.editorDraft.rotation, filter: state.editorDraft.filter, brightness: state.editorDraft.brightness, contrast: state.editorDraft.contrast });
-          page.thumbUrl = await generateThumbnail(page);
-          renderPagesList(); showToast('Modifications enregistrées');
+          page.thumbUrl = await generateThumbnail(page); persistDraftPages(); renderPagesList(); showToast('Modifications enregistrées');
         }
         closeEditor();
       });
 
-      // PWA Install & Service Worker
+      // PWA Install & Auto-Updating Service Worker
       let deferredInstallPrompt = null;
       const installAppBtn = document.getElementById('installAppBtn');
       const installModal = document.getElementById('installModal');
@@ -3572,9 +2964,7 @@
             deferredInstallPrompt.prompt();
             try { await deferredInstallPrompt.userChoice; } catch {}
             deferredInstallPrompt = null;
-          } else if (installModal) {
-            installModal.classList.remove('hidden');
-          }
+          } else if (installModal) { installModal.classList.remove('hidden'); }
         });
       }
       const hideInstallModal = () => installModal && installModal.classList.add('hidden');
@@ -3588,11 +2978,18 @@
 
       window.addEventListener('beforeunload', () => stopCameraStream());
 
-      // Initialize on Home screen
-      applySettingsToMainUI();
-      renderPagesList();
-      renderHistory();
-      navigateTo('home');
+      // Boot: restore any auto-saved draft photos from IndexedDB!
+      (async () => {
+        const restored = await loadDraftPagesFromDb();
+        if (restored.length > 0) {
+          state.pages = restored;
+          showToast(`${restored.length} photo${restored.length > 1 ? 's' : ''} restaurée${restored.length > 1 ? 's' : ''} automatiquement`);
+        }
+        applySettingsToMainUI();
+        renderPagesList();
+        renderHistory();
+        navigateTo('home');
+      })();
     })();
   </script>
 </body>
