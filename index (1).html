@@ -1,0 +1,3599 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="CamScan PDF : numérisez vos copies en lots par classe avec caméra plein écran, convertissez en PDF léger et envoyez sur Google Drive." />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CamScan PDF" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>CamScan PDF — Accueil &amp; Scanner de copies</title>
+  <style>
+    :root {
+      --bg: #f4f8fb;
+      --bg-accent: linear-gradient(160deg, #eefaf8 0%, #f4f8fb 48%, #fef9ee 100%);
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+      --primary-soft: #ccfbf1;
+      --primary-fg: #ffffff;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --coral: #e11d48;
+      --coral-soft: #ffe4e6;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --indigo: #2563eb;
+      --indigo-soft: #dbeafe;
+      --secondary: #f1f5f9;
+      --secondary-fg: #1e293b;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --success-border: #86efac;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --error: #b91c1c;
+      --error-bg: #fee2e2;
+      --error-border: #fca5a5;
+      --link: #0d9488;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 22px rgba(15, 23, 42, 0.07);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg-accent);
+      background-attachment: fixed;
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 22px 24px 28px; }
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top App Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.28);
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -0.02em; color: var(--fg); }
+    .brand p { margin: 1px 0 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* Bottom Navigation Bar (Mobile-friendly big tabs) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
+    }
+    .bottom-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .nav-tab {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 4px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-tab.active {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+    }
+    .nav-badge {
+      position: absolute;
+      top: 3px;
+      right: calc(50% - 22px);
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--coral);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============================================================
+       HOME VIEW — Bright, Colorful, Welcoming Landing Page
+       ============================================================ */
+    .home-hero {
+      background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 12px 28px rgba(13, 148, 136, 0.22);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .home-hero::after {
+      content: "";
+      position: absolute;
+      right: -36px;
+      top: -36px;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+    }
+    .home-hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .home-greeting {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+    .home-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.92);
+      max-width: 540px;
+    }
+    .home-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* Resume active lot banner on Home */
+    .resume-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      border-radius: 16px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      box-shadow: var(--shadow-sm);
+    }
+    .resume-banner-text strong { display: block; font-size: 14px; color: #92400e; }
+    .resume-banner-text span { font-size: 12px; color: #b45309; }
+
+    /* Big Home Navigation Cards */
+    .home-big-tabs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    @media (min-width: 680px) {
+      .home-big-tabs { grid-template-columns: 1.35fr 1fr 1fr; }
+    }
+
+    .big-tab-card {
+      text-align: left;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      background: var(--card);
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 152px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .big-tab-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1); }
+    .big-tab-card:active { transform: scale(0.985); }
+
+    .big-tab-card.tone-teal {
+      background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 100%);
+      border-color: #99f6e4;
+    }
+    .big-tab-card.tone-blue {
+      background: linear-gradient(145deg, #ffffff 0%, #eff6ff 100%);
+      border-color: #bae6fd;
+    }
+    .big-tab-card.tone-amber {
+      background: linear-gradient(145deg, #ffffff 0%, #fffbeb 100%);
+      border-color: #fde68a;
+    }
+
+    .big-tab-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .big-tab-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tone-teal .big-tab-icon { background: #0d9488; color: #ffffff; box-shadow: 0 6px 14px rgba(13, 148, 136, 0.25); }
+    .tone-blue .big-tab-icon { background: #0284c7; color: #ffffff; box-shadow: 0 6px 14px rgba(2, 132, 199, 0.25); }
+    .tone-amber .big-tab-icon { background: #d97706; color: #ffffff; box-shadow: 0 6px 14px rgba(217, 119, 6, 0.25); }
+
+    .big-tab-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .tone-teal .big-tab-pill { background: var(--primary-soft); color: var(--primary-hover); }
+    .tone-blue .big-tab-pill { background: var(--blue-soft); color: #0369a1; }
+    .tone-amber .big-tab-pill { background: var(--amber-soft); color: #b45309; }
+
+    .big-tab-title { margin: 0; font-size: 18px; font-weight: 750; color: var(--fg); letter-spacing: -0.01em; }
+    .big-tab-desc { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .big-tab-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .tone-teal .big-tab-cta { color: #0f766e; }
+    .tone-blue .big-tab-cta { color: #0369a1; }
+    .tone-amber .big-tab-cta { color: #b45309; }
+
+    /* Quick Class Shortcuts Grid on Home */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 12px;
+    }
+    .section-heading h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 750;
+      color: var(--fg);
+    }
+    .section-heading span { font-size: 12px; color: var(--muted); }
+
+    .class-shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .class-shortcuts-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .class-tile {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 14px;
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .class-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .class-tile:active { transform: scale(0.98); }
+
+    .class-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .class-tile-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--fg);
+      letter-spacing: -0.02em;
+    }
+    .class-tile-lot {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .class-tile-eval {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .class-tile-c0 { border-color: #99f6e4; background: linear-gradient(155deg, #ffffff 0%, #f0fdfa 100%); }
+    .class-tile-c0 .class-tile-lot { background: #ccfbf1; color: #0f766e; }
+    .class-tile-c1 { border-color: #bae6fd; background: linear-gradient(155deg, #ffffff 0%, #f0f9ff 100%); }
+    .class-tile-c1 .class-tile-lot { background: #e0f2fe; color: #0369a1; }
+    .class-tile-c2 { border-color: #bfdbfe; background: linear-gradient(155deg, #ffffff 0%, #eff6ff 100%); }
+    .class-tile-c2 .class-tile-lot { background: #dbeafe; color: #1d4ed8; }
+    .class-tile-c3 { border-color: #bbf7d0; background: linear-gradient(155deg, #ffffff 0%, #f0fdf4 100%); }
+    .class-tile-c3 .class-tile-lot { background: #dcfce7; color: #15803d; }
+    .class-tile-c4 { border-color: #fde68a; background: linear-gradient(155deg, #ffffff 0%, #fffbeb 100%); }
+    .class-tile-c4 .class-tile-lot { background: #fef3c7; color: #b45309; }
+    .class-tile-c5 { border-color: #fecdd3; background: linear-gradient(155deg, #ffffff 0%, #fff1f2 100%); }
+    .class-tile-c5 .class-tile-lot { background: #ffe4e6; color: #be123c; }
+
+    /* ============================================================
+       CARDS, WORKSPACE & BUTTONS
+       ============================================================ */
+    .view-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .view-title { margin: 0; font-size: 18px; font-weight: 750; color: var(--fg); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #fafcff;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .card-body { padding: 15px 16px; }
+
+    .scan-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+      margin-top: 14px;
+    }
+    @media (min-width: 900px) {
+      .scan-layout { grid-template-columns: 1.15fr 1fr; }
+    }
+
+    /* Lot Settings Panel */
+    .lot-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (min-width: 720px) {
+      .lot-grid { grid-template-columns: 1.1fr 1.4fr 1.4fr; }
+    }
+    .lot-counter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lot-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .lot-stepper button {
+      border: none;
+      background: var(--secondary);
+      color: var(--fg);
+      width: 38px;
+      height: 38px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lot-stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .lot-stepper-val {
+      min-width: 72px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 750;
+      padding: 0 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .lot-footer-bar {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .lot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .lot-pill.ready {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+    .lot-filename-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--fg);
+      background: var(--bg);
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      word-break: break-all;
+    }
+
+    /* Buttons & Inputs */
+    button, select, input, textarea { font-family: inherit; font-size: 13px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn:not(:disabled):active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      color: #ffffff;
+      font-weight: 650;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.22);
+    }
+    .btn-primary:not(:disabled):hover { opacity: 0.94; }
+    .btn-blue {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      font-weight: 650;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
+    }
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      border-color: var(--border);
+    }
+    .btn-secondary:not(:disabled):hover { background: #e2e8f0; }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--fg);
+      border-color: var(--border);
+    }
+    .btn-outline:not(:disabled):hover { background: var(--secondary); }
+    .btn-sm { padding: 7px 11px; border-radius: 8px; font-size: 12px; }
+    .btn-lg { padding: 13px 18px; font-size: 14px; width: 100%; border-radius: 12px; }
+    .btn-icon {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-icon:not(:disabled):hover { color: var(--fg); background: var(--secondary); }
+    .btn-icon.danger { color: var(--error); }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--link);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .link-btn:hover { text-decoration: underline; }
+    .link-btn.danger { color: var(--error); }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--fg);
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+    .input.invalid, .select.invalid { border-color: var(--error); }
+    .textarea { resize: vertical; line-height: 1.5; }
+    .select-compact { width: auto; max-width: 190px; padding: 6px 10px; border-radius: 8px; font-size: 12px; }
+
+    /* Capture Launcher Card (Clean, big buttons instead of tiny cramped video box) */
+    .capture-launcher {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .live-cam-hero-btn {
+      width: 100%;
+      padding: 18px 16px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      box-shadow: 0 8px 20px rgba(13, 148, 136, 0.26);
+      transition: transform 0.14s ease, opacity 0.15s ease;
+    }
+    .live-cam-hero-btn:hover { opacity: 0.96; }
+    .live-cam-hero-btn:active { transform: scale(0.985); }
+    .live-cam-hero-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .live-cam-hero-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .live-cam-hero-text strong { display: block; font-size: 16px; font-weight: 750; }
+    .live-cam-hero-text span { display: block; font-size: 12px; color: rgba(255, 255, 255, 0.92); margin-top: 2px; }
+
+    .secondary-capture-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .capture-alt-btn {
+      padding: 13px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--fg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 650;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .capture-alt-btn:hover { background: var(--secondary); border-color: #cbd5e1; }
+    .capture-alt-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .capture-alt-btn small { font-weight: 450; color: var(--muted); font-size: 12px; }
+
+    .dropzone-hint {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px dashed #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .drag-over-ring { outline: 2.5px dashed var(--primary); outline-offset: -3px; background: var(--primary-soft) !important; }
+
+    /* ============================================================
+       FULLSCREEN LIVE CAMERA OVERLAY — Large, Clean, Fast Capture
+       ============================================================ */
+    .fs-camera {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .fs-camera-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000000;
+    }
+    .fs-camera-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+    @keyframes shutterFlash { 0% { opacity: 0.88; } 100% { opacity: 0; } }
+    .shutter-flash { animation: shutterFlash 220ms ease-out forwards; }
+
+    /* Minimal wide document framing guide (90% of viewport!) */
+    .fs-grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .fs-grid-frame {
+      position: absolute;
+      top: calc(64px + env(safe-area-inset-top));
+      bottom: calc(116px + env(safe-area-inset-bottom));
+      left: 14px;
+      right: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 12px;
+    }
+    .fs-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: #ffffff;
+      border-style: solid;
+      border-width: 0;
+    }
+    .fs-corner.tl { top: -2px; left: -2px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 10px; }
+    .fs-corner.tr { top: -2px; right: -2px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 10px; }
+    .fs-corner.bl { bottom: -2px; left: -2px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 10px; }
+    .fs-corner.br { bottom: -2px; right: -2px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 10px; }
+
+    /* Minimal Top Overlay Bar */
+    .fs-top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 12px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0));
+    }
+    .fs-lot-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      max-width: 60vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fs-top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fs-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .fs-icon-btn.active {
+      background: #0d9488;
+      border-color: #2dd4bf;
+    }
+
+    /* Fullscreen camera error overlay */
+    .fs-error-wrap {
+      position: relative;
+      z-index: 10;
+      margin: auto 18px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 20px;
+      color: #ffffff;
+      text-align: center;
+      max-width: 420px;
+      align-self: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .fs-error-wrap h3 { margin: 0; font-size: 16px; }
+    .fs-error-wrap p { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+    .fs-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+    /* Minimal Bottom Shutter Bar */
+    .fs-bottom-bar {
+      position: relative;
+      z-index: 10;
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px calc(18px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0));
+    }
+    .fs-thumb-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fs-last-thumb {
+      width: 52px;
+      height: 62px;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.12);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .fs-last-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .fs-undo-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Giant tactile shutter button */
+    .fs-shutter-btn {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease;
+    }
+    .fs-shutter-btn:active { transform: scale(0.91); }
+    .fs-shutter-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .fs-shutter-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #ffffff;
+      display: block;
+    }
+
+    .fs-done-slot {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .fs-done-btn {
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: none;
+      background: #10b981;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 750;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.38);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .fs-done-btn:active { transform: scale(0.96); }
+
+    /* Progress & Banners */
+    .progress-box {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .progress-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+    .progress-track { height: 7px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.18s ease; }
+
+    .banner {
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .banner.success { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
+    .banner.error { background: var(--error-bg); border-color: var(--error-border); color: var(--error); }
+    .banner.info { background: var(--blue-soft); border-color: #7dd3fc; color: #0c4a6e; }
+    .banner-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .banner-desc { margin: 0; line-height: 1.45; }
+    .banner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+
+    /* Pages List */
+    .pages-list {
+      padding: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .empty-state {
+      padding: 24px 14px;
+      text-align: center;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+    .empty-state strong { display: block; font-size: 13px; margin-bottom: 4px; }
+    .empty-state p { margin: 0; font-size: 12px; color: var(--muted); }
+
+    .page-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      cursor: grab;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .page-card.dragging { opacity: 0.45; cursor: grabbing; }
+    .page-card.drag-target { border-color: var(--primary); }
+    .page-thumb-btn {
+      position: relative;
+      width: 52px;
+      height: 62px;
+      padding: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .page-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .page-num-pill {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+    .page-meta { flex: 1; min-width: 0; }
+    .page-meta-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .page-name { font-size: 13px; font-weight: 650; }
+    .filter-pill {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .page-dims { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .page-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    /* Form stack */
+    .form-stack { display: flex; flex-direction: column; gap: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field label.strong-label { color: var(--fg); font-weight: 650; }
+    .field-hint { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .filename-group {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .filename-group input { border: none; background: transparent; padding: 8px 10px; color: var(--fg); width: 100%; outline: none; font-size: 12px; }
+    .filename-ext { padding: 8px 10px; font-size: 12px; color: var(--muted); background: var(--secondary); border-left: 1px solid var(--border); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--fg); cursor: pointer; user-select: none; }
+    .checkbox-row.muted { color: var(--muted); }
+    .checkbox-row input, input[type="range"] { accent-color: var(--primary); }
+    .export-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .export-row .btn-secondary { flex: 1; min-width: 150px; }
+
+    /* History View */
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .filter-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .history-table-wrap { overflow-x: auto; }
+    .history-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .history-table th, .history-table td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .history-table th { color: var(--muted); font-size: 12px; font-weight: 700; background: #f8fafc; }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-empty { padding: 32px 18px; text-align: center; font-size: 13px; color: var(--muted); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: #fafcff;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .api-box {
+      padding: 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .editor-preview {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 220px;
+      max-height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .editor-preview canvas { max-width: 100%; max-height: 360px; object-fit: contain; border-radius: 6px; }
+    .range-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(10px);
+      z-index: 110;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top App Bar -->
+    <header class="topbar">
+      <div id="brandHomeBtn" class="brand" role="button" tabindex="0" title="Retour à l'accueil">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+            <circle cx="12" cy="13" r="3"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <h1>CamScan PDF</h1>
+          <p id="topbarSubtitle">Votre scanner de copies vers Google Drive</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="installAppBtn" type="button" class="btn btn-secondary btn-sm">Installer</button>
+        <button id="openSettingsBtn" type="button" class="btn btn-secondary btn-sm">Paramètres</button>
+      </div>
+    </header>
+
+    <input id="nativeCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+    <input id="fileUploadInput" type="file" accept="image/*" multiple class="hidden" />
+
+    <!-- ============================================================
+         VIEW 1: ACCUEIL (Bright, Colorful Landing Page with Big Tabs)
+         ============================================================ -->
+    <section id="viewHome" aria-label="Accueil">
+      <div class="home-hero">
+        <div class="home-hero-top">
+          <div>
+            <h2 id="homeGreeting" class="home-greeting">Bonjour !</h2>
+            <p class="home-subtitle">Choisissez une classe ou lancez un nouveau lot pour numériser vos copies en plein écran et les envoyer sur Google Drive.</p>
+          </div>
+        </div>
+        <div class="home-stats-row">
+          <span class="hero-stat-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span id="heroHistoryCount">0 lot envoyé</span>
+          </span>
+          <span class="hero-stat-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="heroActivePages">0 photo en attente</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Resume Banner (only visible when photos are currently in progress) -->
+      <div id="homeResumeBanner" class="resume-banner hidden">
+        <div class="resume-banner-text">
+          <strong id="homeResumeTitle">Lot en cours prêt à continuer</strong>
+          <span id="homeResumeDesc"></span>
+        </div>
+        <button id="homeResumeBtn" type="button" class="btn btn-primary btn-sm">Reprendre le lot →</button>
+      </div>
+
+      <!-- 3 Big Welcoming Action Tabs -->
+      <div class="home-big-tabs">
+        <button id="homeCardScan" type="button" class="big-tab-card tone-teal">
+          <div class="big-tab-head">
+            <div class="big-tab-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                <circle cx="12" cy="13" r="3"/>
+              </svg>
+            </div>
+            <span id="homeScanPill" class="big-tab-pill">Caméra plein écran</span>
+          </div>
+          <div>
+            <h3 class="big-tab-title">Scanner un lot</h3>
+            <p class="big-tab-desc">Photographiez vos copies en grand écran ou importez des photos, puis envoyez le PDF sur Drive.</p>
+          </div>
+          <span class="big-tab-cta">Commencer →</span>
+        </button>
+
+        <button id="homeCardHistory" type="button" class="big-tab-card tone-blue">
+          <div class="big-tab-head">
+            <div class="big-tab-icon" aria-hidden="true">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <span id="homeHistoryPill" class="big-tab-pill">0 lot</span>
+          </div>
+          <div>
+            <h3 class="big-tab-title">Historique des lots</h3>
+            <p class="big-tab-desc">Retrouvez tous les PDF déjà envoyés par classe, date et évaluation.</p>
+          </div>
+          <span class="big-tab-cta">Consulter →</span>
+        </button>
+
+        <button id="homeCardSettings" type="button" class="big-tab-card tone-amber">
+          <div class="big-tab-head">
+            <div class="big-tab-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </div>
+            <span id="homeScriptPill" class="big-tab-pill">Connecté</span>
+          </div>
+          <div>
+            <h3 class="big-tab-title">Paramètres</h3>
+            <p class="big-tab-desc">Connexion Google Apps Script, code secret, format PDF, Gemini et Drive.</p>
+          </div>
+          <span class="big-tab-cta">Configurer →</span>
+        </button>
+      </div>
+
+      <!-- Quick Access to the 6 Classes -->
+      <div class="section-heading">
+        <h2>Accès rapide par classe</h2>
+        <span>Touchez une classe pour scanner directement</span>
+      </div>
+      <div id="homeClassesGrid" class="class-shortcuts-grid"></div>
+    </section>
+
+    <!-- ============================================================
+         VIEW 2: SCANNER UN LOT (Workspace)
+         ============================================================ -->
+    <section id="viewScan" class="hidden" aria-label="Scanner un lot">
+      <div class="view-bar">
+        <button id="backHomeFromScanBtn" type="button" class="btn btn-outline btn-sm">← Accueil</button>
+        <h2 class="view-title">Scanner un lot</h2>
+        <button id="headerSendBtn" type="button" class="btn btn-primary btn-sm" disabled>Envoyer le lot</button>
+      </div>
+
+      <!-- 1. Panneau Réglages du lot -->
+      <section class="card" aria-label="Réglages du lot">
+        <div class="card-header">
+          <h3 class="card-title">1. Réglages du lot</h3>
+          <button id="scriptConfigBadgeBtn" type="button" class="link-btn">Paramètres Apps Script</button>
+        </div>
+        <div class="card-body">
+          <div class="lot-grid">
+            <div class="field">
+              <label for="lotClassSelect" class="strong-label">Classe <span style="color:var(--error);">*</span></label>
+              <select id="lotClassSelect" class="select" required>
+                <option value="">— Choisir une classe —</option>
+                <option value="6e 2">6e 2</option>
+                <option value="4e 1">4e 1</option>
+                <option value="4e 2">4e 2</option>
+                <option value="3e 4">3e 4</option>
+                <option value="1re D">1re D</option>
+                <option value="Terminale D">Terminale D</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="lotEvalInput" class="strong-label">Intitulé de l'évaluation</label>
+              <input id="lotEvalInput" type="text" class="input" placeholder="Ex : Interro 1, Devoir 2" />
+            </div>
+
+            <div class="field">
+              <label class="strong-label">Numéro du lot</label>
+              <div class="lot-counter-row">
+                <div class="lot-stepper">
+                  <button id="lotMinusBtn" type="button" aria-label="Diminuer le numéro de lot">−</button>
+                  <span id="lotNumberLabel" class="lot-stepper-val">Lot 1</span>
+                  <button id="lotPlusBtn" type="button" aria-label="Augmenter le numéro de lot">+</button>
+                </div>
+                <button id="lotResetBtn" type="button" class="btn btn-secondary btn-sm">
+                  Nouvelle évaluation (Lot 1)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lot-footer-bar">
+            <span id="lotPagesBadge" class="lot-pill">0 photo prête dans ce lot</span>
+            <div class="toolbar-group">
+              <span style="color:var(--muted);">PDF :</span>
+              <span id="lotFilePreview" class="lot-filename-preview">Choisissez une classe…</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="scan-layout">
+        <!-- Left: Capture Launcher + Pages List -->
+        <div class="form-stack">
+          <section id="viewfinderDropZone" class="card">
+            <div class="card-header">
+              <h3 class="card-title">2. Ajouter des copies</h3>
+              <div class="toolbar-group">
+                <label for="captureFilterSelect" style="font-size:12px;color:var(--muted);">Filtre :</label>
+                <select id="captureFilterSelect" class="select select-compact">
+                  <option value="original" selected>Original (Net &amp; léger)</option>
+                  <option value="document">Document (Contraste +)</option>
+                  <option value="grayscale">Niveaux de gris</option>
+                  <option value="bw">Noir &amp; Blanc</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card-body capture-launcher">
+              <!-- Big Primary Fullscreen Live Camera Launcher -->
+              <button id="openFullscreenCamBtn" type="button" class="live-cam-hero-btn">
+                <div class="live-cam-hero-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                    <circle cx="12" cy="13" r="3"/>
+                  </svg>
+                </div>
+                <div class="live-cam-hero-text">
+                  <strong>Caméra en direct — Plein écran</strong>
+                  <span>Enchaînez vos copies rapidement sur tout l'écran sans texte autour</span>
+                </div>
+              </button>
+
+              <!-- Secondary Capture Modes -->
+              <div class="secondary-capture-grid">
+                <button id="idleImportBtn" type="button" class="capture-alt-btn">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                  <span>Importer des photos</span>
+                  <small>Plusieurs à la fois</small>
+                </button>
+
+                <button id="idleNativeCamBtn" type="button" class="capture-alt-btn">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                  <span>Photo mobile (1 à 1)</span>
+                  <small>Appareil photo du téléphone</small>
+                </button>
+              </div>
+
+              <!-- Sequential Import Progress -->
+              <div id="importProgressBox" class="progress-box hidden">
+                <div class="progress-top">
+                  <span id="importProgressText">Traitement de la photo 1 / 1…</span>
+                  <span id="importProgressPct" style="font-variant-numeric:tabular-nums;">0 %</span>
+                </div>
+                <div class="progress-track">
+                  <div id="importProgressFill" class="progress-fill"></div>
+                </div>
+              </div>
+
+              <!-- Import Error Notice -->
+              <div id="importErrorBox" class="banner error hidden">
+                <div class="banner-head">
+                  <strong>Erreur lors de l'importation</strong>
+                  <button id="closeImportErrorBtn" type="button" class="link-btn danger" aria-label="Fermer">✕</button>
+                </div>
+                <p id="importErrorText" class="banner-desc"></p>
+              </div>
+
+              <div class="dropzone-hint">
+                <span>Compression auto 1600 px · JPEG léger (78 %)</span>
+                <span>Glisser-déposer accepté</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Pages in Current Lot -->
+          <section class="card">
+            <div class="card-header">
+              <h3 class="card-title">Pages du lot (<span id="listPageCount">0</span>)</h3>
+              <div id="batchActions" class="toolbar-group hidden">
+                <button id="applyFilterAllBtn" type="button" class="link-btn">Appliquer filtre à tout</button>
+                <span style="color:var(--border)">|</span>
+                <button id="clearAllBtn" type="button" class="link-btn danger">Tout effacer</button>
+              </div>
+            </div>
+            <div id="pagesContainer" class="pages-list"></div>
+          </section>
+        </div>
+
+        <!-- Right: Send to Drive & Local Backup -->
+        <section class="card">
+          <div class="card-header">
+            <h3 class="card-title">3. Envoi &amp; Export PDF</h3>
+            <div class="toolbar-group">
+              <span id="pdfEstimate" style="font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;"></span>
+              <button id="panelSettingsBtn" type="button" class="link-btn">Paramètres</button>
+            </div>
+          </div>
+          <div class="card-body form-stack">
+            <!-- Primary Action: Send Lot to Drive via Google Apps Script -->
+            <button id="sendLotDriveBtn" type="button" class="btn btn-primary btn-lg" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span id="sendLotDriveLabel">Envoyer le lot sur Drive</span>
+            </button>
+
+            <!-- Upload Progress Indicator -->
+            <div id="uploadStatusBox" class="banner info hidden">
+              <strong id="uploadStatusText">Envoi du Lot vers Google Drive…</strong>
+            </div>
+
+            <!-- Action Result Banner (Success / Error / Helper) -->
+            <div id="actionResultBox" class="banner hidden">
+              <div class="banner-head">
+                <strong id="actionResultTitle"></strong>
+                <button id="closeResultBoxBtn" type="button" class="link-btn" style="color:inherit;" aria-label="Fermer">✕</button>
+              </div>
+              <p id="actionResultDesc" class="banner-desc"></p>
+              <div id="actionResultLinks" class="banner-actions"></div>
+            </div>
+
+            <!-- Secondary Backup: Local Download + Preview -->
+            <div class="export-row">
+              <button id="generatePdfBtn" type="button" class="btn btn-secondary" disabled>
+                <span id="generatePdfLabel">Télécharger le PDF sur le téléphone</span>
+              </button>
+              <button id="previewPdfBtn" type="button" class="btn btn-outline" disabled>Aperçu</button>
+            </div>
+
+            <!-- Preserved Share Buttons -->
+            <div class="grid-2">
+              <button id="shareGeminiBtn" type="button" class="btn btn-outline btn-sm" disabled>✦ Partager à Gemini</button>
+              <button id="nativeShareBtn" type="button" class="btn btn-outline btn-sm" disabled>Partage mobile</button>
+            </div>
+
+            <!-- Advanced PDF Options -->
+            <details>
+              <summary style="font-size:12px;color:var(--muted);cursor:pointer;user-select:none;font-weight:600;">Options avancées du PDF (format, marges, nom)</summary>
+              <div class="form-stack" style="margin-top:10px;">
+                <div class="field">
+                  <label for="pdfFileName">Nom du fichier (généré selon le lot)</label>
+                  <div class="filename-group">
+                    <input id="pdfFileName" type="text" placeholder="6e2_Interro_1_Lot1" />
+                    <span class="filename-ext">.pdf</span>
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="pdfPageSize">Format</label>
+                    <select id="pdfPageSize" class="select">
+                      <option value="a4" selected>A4 (210 × 297 mm)</option>
+                      <option value="letter">Letter (US)</option>
+                      <option value="fit">Ajusté à l'image</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="pdfOrientation">Orientation</label>
+                    <select id="pdfOrientation" class="select">
+                      <option value="auto" selected>Automatique</option>
+                      <option value="portrait">Portrait</option>
+                      <option value="landscape">Paysage</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="pdfMargin">Marges</label>
+                    <select id="pdfMargin" class="select">
+                      <option value="none">Aucune (0 mm)</option>
+                      <option value="small" selected>Petites (8 mm)</option>
+                      <option value="normal">Normales (15 mm)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="pdfQuality">Qualité JPEG</label>
+                    <select id="pdfQuality" class="select">
+                      <option value="0.90">Haute (90 %)</option>
+                      <option value="0.78" selected>Copies nettes (78 %)</option>
+                      <option value="0.62">Compacte (62 %)</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="checkbox-row muted">
+                  <input id="pdfPageNumbers" type="checkbox" />
+                  <span>Ajouter les numéros de page en bas de page</span>
+                </label>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VIEW 3: HISTORIQUE DES LOTS ENVOYÉS
+         ============================================================ -->
+    <section id="viewHistory" class="hidden" aria-label="Historique des lots envoyés">
+      <div class="view-bar">
+        <button id="backHomeFromHistoryBtn" type="button" class="btn btn-outline btn-sm">← Accueil</button>
+        <h2 class="view-title">Historique des lots (<span id="historyCount">0</span>)</h2>
+        <button id="clearHistoryBtn" type="button" class="btn btn-outline btn-sm hidden" style="color:var(--error);">Effacer tout</button>
+      </div>
+
+      <section class="card">
+        <div id="historyFilterChips" class="filter-chips"></div>
+        <div id="historyContainer" class="history-table-wrap"></div>
+      </section>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-tab active" data-nav="home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Accueil</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="scan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <span>Scanner</span>
+        <span id="navScanBadge" class="nav-badge hidden">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="history">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Historique</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Paramètres</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       FULLSCREEN LIVE CAMERA STUDIO (Immersive, Minimal Chrome)
+       ============================================================ -->
+  <div id="fullscreenCameraModal" class="fs-camera hidden" role="dialog" aria-label="Caméra plein écran">
+    <video id="cameraVideo" class="fs-camera-video" autoplay playsinline muted></video>
+    <div id="flashLayer" class="fs-camera-flash"></div>
+
+    <!-- Wide minimalist framing guide -->
+    <div id="gridOverlay" class="fs-grid-overlay">
+      <div class="fs-grid-frame">
+        <div class="fs-corner tl"></div>
+        <div class="fs-corner tr"></div>
+        <div class="fs-corner bl"></div>
+        <div class="fs-corner br"></div>
+      </div>
+    </div>
+
+    <!-- Minimal Top Bar -->
+    <div class="fs-top-bar">
+      <div id="fsLotChip" class="fs-lot-chip">0 page</div>
+      <div class="fs-top-controls">
+        <button id="fsTorchBtn" type="button" class="fs-icon-btn hidden" title="Lampe flash" aria-label="Lampe flash">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </button>
+        <button id="toggleGridBtn" type="button" class="fs-icon-btn active" title="Cadre de guidage" aria-label="Cadre de guidage">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+        </button>
+        <button id="switchCamBtn" type="button" class="fs-icon-btn" title="Basculer avant/arrière" aria-label="Basculer caméra">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        </button>
+        <button id="closeFsCamBtn" type="button" class="fs-icon-btn" title="Fermer la caméra" aria-label="Fermer la caméra">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Error Card (only shown if camera cannot start) -->
+    <div id="cameraErrorBox" class="fs-error-wrap hidden">
+      <h3>Caméra en direct indisponible</h3>
+      <p id="cameraErrorMessage"></p>
+      <div class="fs-error-actions">
+        <button id="fsFallbackNativeBtn" type="button" class="btn btn-primary btn-sm">Utiliser Photo mobile</button>
+        <button id="fsFallbackImportBtn" type="button" class="btn btn-secondary btn-sm">Importer des photos</button>
+        <button id="fsErrorCloseBtn" type="button" class="btn btn-outline btn-sm">Fermer</button>
+      </div>
+    </div>
+
+    <!-- Minimal Bottom Shutter Bar -->
+    <div class="fs-bottom-bar">
+      <div class="fs-thumb-slot">
+        <div id="fsLastThumbBox" class="fs-last-thumb hidden">
+          <img id="fsLastThumbImg" src="" alt="Dernière copie" />
+        </div>
+        <button id="fsUndoLastBtn" type="button" class="fs-undo-btn hidden" title="Supprimer la dernière photo">↺ Annuler</button>
+      </div>
+
+      <button id="captureBtn" type="button" class="fs-shutter-btn" aria-label="Prendre la photo" disabled>
+        <span class="fs-shutter-inner"></span>
+      </button>
+
+      <div class="fs-done-slot">
+        <button id="fsDoneBtn" type="button" class="fs-done-btn">
+          <span>Terminer ✓</span>
+          <span id="fsDoneCount"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="card-header">
+        <div>
+          <strong style="font-size:15px;display:block;">Paramètres</strong>
+          <span style="font-size:12px;color:var(--muted);">Google Apps Script, Téléphone, Gemini et Drive</span>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="btn-icon" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="appsscript" aria-selected="true" class="tab-btn">Connexion Apps Script</button>
+        <button type="button" role="tab" data-tab="phone" aria-selected="false" class="tab-btn">Téléphone</button>
+        <button type="button" role="tab" data-tab="gemini" aria-selected="false" class="tab-btn">Gemini</button>
+        <button type="button" role="tab" data-tab="drive" aria-selected="false" class="tab-btn">Dossier Drive</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="tabPanelAppsScript" class="form-stack">
+          <div class="field">
+            <label for="cfgAppsScriptUrl" class="strong-label">URL Google Apps Script</label>
+            <input id="cfgAppsScriptUrl" type="url" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
+            <p class="field-hint">Pré-remplie avec votre script Google Apps Script. Mémorisée dans <code>localStorage</code>.</p>
+          </div>
+          <div class="field">
+            <label for="cfgAppsScriptSecret" class="strong-label">Code secret (session en cours uniquement)</label>
+            <input id="cfgAppsScriptSecret" type="password" autocomplete="off" class="input" placeholder="Saisir le code secret" />
+            <p class="field-hint">Jamais enregistré dans le code ni dans <code>localStorage</code> : conservé uniquement pour cette session et effacé à la fermeture de l'application.</p>
+          </div>
+        </div>
+
+        <div id="tabPanelPhone" class="form-stack hidden">
+          <div class="field">
+            <label for="cfgPhoneAction" class="strong-label">Action du bouton de secours téléphone</label>
+            <select id="cfgPhoneAction" class="select">
+              <option value="download">Télécharger directement le PDF dans « Téléchargements »</option>
+              <option value="share_or_download">Ouvrir le menu de partage mobile (ou télécharger sur PC)</option>
+            </select>
+          </div>
+          <label class="checkbox-row">
+            <input id="cfgConfirmClear" type="checkbox" />
+            <span>Demander confirmation avant d'effacer toutes les pages</span>
+          </label>
+        </div>
+
+        <div id="tabPanelGemini" class="form-stack hidden">
+          <div class="field">
+            <label for="cfgGeminiMode" class="strong-label">Méthode de partage vers Gemini</label>
+            <select id="cfgGeminiMode" class="select">
+              <option value="auto">Automatique (Partage mobile si supporté, sinon Télécharger + ouvrir Gemini)</option>
+              <option value="download_open">Toujours télécharger le PDF + ouvrir gemini.google.com</option>
+              <option value="native_only">Menu de partage système du téléphone uniquement</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgGeminiPreset" class="strong-label">Action demandée à Gemini</label>
+            <select id="cfgGeminiPreset" class="select">
+              <option value="summary">Résumer le document en points clés</option>
+              <option value="ocr">Extraire / transcrire tout le texte (OCR)</option>
+              <option value="translate">Traduire le document en français</option>
+              <option value="review">Relire et corriger le document</option>
+              <option value="custom">Instruction personnalisée</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgGeminiPrompt" class="strong-label">Prompt envoyé / copié pour Gemini</label>
+            <textarea id="cfgGeminiPrompt" rows="3" class="textarea"></textarea>
+          </div>
+          <label class="checkbox-row">
+            <input id="cfgGeminiCopyPrompt" type="checkbox" />
+            <span>Copier automatiquement le prompt dans le presse-papiers</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="cfgGeminiOpenTab" type="checkbox" />
+            <span>Ouvrir automatiquement gemini.google.com</span>
+          </label>
+        </div>
+
+        <div id="tabPanelDrive" class="form-stack hidden">
+          <div class="field">
+            <label for="cfgDriveFolder" class="strong-label">Lien du dossier Google Drive (accès rapide)</label>
+            <input id="cfgDriveFolder" type="text" class="input" placeholder="https://drive.google.com/drive/folders/..." />
+            <p class="field-hint">Lien de raccourci pour ouvrir rapidement votre dossier Google Drive depuis l'application.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="resetSettingsBtn" type="button" class="link-btn" style="color:var(--muted);">Réinitialiser</button>
+        <div class="toolbar-group">
+          <button id="cancelSettingsBtn" type="button" class="btn btn-secondary btn-sm">Fermer</button>
+          <button id="saveSettingsBtn" type="button" class="btn btn-primary btn-sm">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editor Modal -->
+  <div id="editorModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="card-header">
+        <strong id="editorTitle" style="font-size:15px;">Éditer la page</strong>
+        <button id="closeEditorBtn" type="button" class="btn-icon" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="editor-preview">
+          <canvas id="editorCanvas"></canvas>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="editorFilter">Filtre</label>
+            <select id="editorFilter" class="select">
+              <option value="original">Original</option>
+              <option value="document">Document (Contraste +)</option>
+              <option value="grayscale">Niveaux de gris</option>
+              <option value="bw">Noir &amp; Blanc</option>
+            </select>
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;gap:8px;">
+            <button id="editorRotateLeft" type="button" class="btn btn-secondary btn-sm" style="flex:1;">↺ -90°</button>
+            <button id="editorRotateRight" type="button" class="btn btn-secondary btn-sm" style="flex:1;">↻ +90°</button>
+          </div>
+          <div>
+            <div class="range-header">
+              <label for="editorBrightness" style="color:var(--muted);">Luminosité</label>
+              <span id="editorBrightnessVal">0</span>
+            </div>
+            <input id="editorBrightness" type="range" min="-60" max="60" value="0" style="width:100%;" />
+          </div>
+          <div>
+            <div class="range-header">
+              <label for="editorContrast" style="color:var(--muted);">Contraste</label>
+              <span id="editorContrastVal">0</span>
+            </div>
+            <input id="editorContrast" type="range" min="-50" max="80" value="0" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="editorResetBtn" type="button" class="link-btn" style="color:var(--muted);">Réinitialiser</button>
+        <div class="toolbar-group">
+          <button id="editorCancelBtn" type="button" class="btn btn-secondary btn-sm">Annuler</button>
+          <button id="editorSaveBtn" type="button" class="btn btn-primary btn-sm">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install PWA Modal -->
+  <div id="installModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:460px;">
+      <div class="card-header">
+        <strong style="font-size:15px;">Installer CamScan PDF sur votre téléphone</strong>
+        <button id="closeInstallBtn" type="button" class="btn-icon" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;font-size:13px;color:var(--muted);">
+          Ajoutez CamScan PDF sur votre écran d'accueil pour l'ouvrir en plein écran comme une vraie application, même hors-ligne.
+        </p>
+        <div class="api-box">
+          <strong style="font-size:13px;">Sur Android (Chrome / Edge)</strong>
+          <ol style="margin:0;padding-left:18px;font-size:12px;color:var(--muted);line-height:1.6;">
+            <li>Appuyez sur le menu <strong>⋮</strong> en haut à droite du navigateur.</li>
+            <li>Sélectionnez <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>.</li>
+            <li>Confirmez en appuyant sur <strong>Installer</strong>.</li>
+          </ol>
+        </div>
+        <div class="api-box">
+          <strong style="font-size:13px;">Sur iPhone / iPad (Safari)</strong>
+          <ol style="margin:0;padding-left:18px;font-size:12px;color:var(--muted);line-height:1.6;">
+            <li>Appuyez sur le bouton <strong>Partager</strong> en bas de l'écran.</li>
+            <li>Choisissez <strong>Sur l'écran d'accueil</strong> puis <strong>Ajouter</strong>.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button id="okInstallBtn" type="button" class="btn btn-primary btn-sm">Compris</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secret Code Prompt Modal -->
+  <div id="secretModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:420px;">
+      <div class="card-header">
+        <strong style="font-size:15px;">Code secret requis</strong>
+        <button id="closeSecretBtn" type="button" class="btn-icon" aria-label="Fermer">✕</button>
+      </div>
+      <form id="secretPromptForm">
+        <div class="modal-body">
+          <p style="margin:0;font-size:12px;color:var(--muted);">
+            Saisissez votre code secret pour autoriser l'envoi vers Google Drive. Il sera mémorisé uniquement pour cette séance (jusqu'à la fermeture de l'application).
+          </p>
+          <div id="secretPromptError" class="banner error hidden" style="padding:9px 11px;"></div>
+          <div class="field">
+            <label for="secretPromptInput" class="strong-label">Code secret</label>
+            <input id="secretPromptInput" type="password" autocomplete="off" class="input" placeholder="Entrez le code secret" required />
+          </div>
+        </div>
+        <div class="modal-footer" style="justify-content:flex-end;gap:8px;">
+          <button id="cancelSecretBtn" type="button" class="btn btn-secondary btn-sm">Annuler</button>
+          <button id="submitSecretBtn" type="submit" class="btn btn-primary btn-sm">Valider et envoyer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      const CLASSES = ['6e 2', '4e 1', '4e 2', '3e 4', '1re D', 'Terminale D'];
+      const STORAGE_SETTINGS_KEY = 'camscan_pdf_settings_v3';
+      const STORAGE_CLASSES_KEY = 'camscan_pdf_class_lots_v1';
+      const STORAGE_HISTORY_KEY = 'camscan_pdf_lot_history_v1';
+      const SESSION_SECRET_KEY = 'camscan_pdf_session_secret_v1';
+      const DEFAULT_APPS_SCRIPT_URL =
+        'https://script.google.com/macros/s/AKfycbxfCi09S31cGrgVOU97pmWcxxw9Mrir2fMFgEk7718H5v2mVgWG0TqrejVgvywx2brMAw/exec';
+
+      const GEMINI_PRESETS = {
+        summary: 'Résume ce document PDF en points clés clairs et structurés.',
+        ocr: 'Transcris fidèlement tout le texte contenu dans ce PDF sans rien omettre.',
+        translate: 'Traduis intégralement ce document PDF en français naturel.',
+        review: 'Relis ce document PDF, signale les erreurs éventuelles et propose des améliorations.',
+      };
+
+      const DEFAULT_SETTINGS = {
+        appsScriptUrl: DEFAULT_APPS_SCRIPT_URL,
+        selectedClass: '',
+        phoneAction: 'download',
+        confirmClear: false,
+        geminiMode: 'auto',
+        geminiPreset: 'summary',
+        geminiPrompt: GEMINI_PRESETS.summary,
+        geminiCopyPrompt: true,
+        geminiOpenTab: true,
+        driveFolderInput: 'https://drive.google.com/drive/folders/1ub4r8g6JZYzzRqi2nBQZokAmzImIExJG',
+        pdfPageSize: 'a4',
+        pdfOrientation: 'auto',
+        pdfMargin: 'small',
+        pdfQuality: '0.78',
+        pdfPageNumbers: false,
+      };
+
+      function getSessionSecret() {
+        try { return (sessionStorage.getItem(SESSION_SECRET_KEY) || '').trim(); } catch { return ''; }
+      }
+      function setSessionSecret(val) {
+        try {
+          const clean = (val || '').trim();
+          if (clean) sessionStorage.setItem(SESSION_SECRET_KEY, clean);
+          else sessionStorage.removeItem(SESSION_SECRET_KEY);
+        } catch {}
+      }
+      function safeReadJson(key, fallback) {
+        try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+      }
+      function safeWriteJson(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+      }
+
+      function loadSettings() {
+        const saved = safeReadJson(STORAGE_SETTINGS_KEY, null);
+        const merged = saved ? { ...DEFAULT_SETTINGS, ...saved } : { ...DEFAULT_SETTINGS };
+        if ('appsScriptSecret' in merged) {
+          delete merged.appsScriptSecret;
+          safeWriteJson(STORAGE_SETTINGS_KEY, merged);
+        }
+        if (!merged.appsScriptUrl) merged.appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
+        if (!merged.driveFolderInput) merged.driveFolderInput = DEFAULT_SETTINGS.driveFolderInput;
+        return merged;
+      }
+
+      function loadClassLots() {
+        const saved = safeReadJson(STORAGE_CLASSES_KEY, {});
+        const result = {};
+        CLASSES.forEach((cls) => {
+          const entry = saved && saved[cls] ? saved[cls] : {};
+          result[cls] = {
+            evaluation: typeof entry.evaluation === 'string' ? entry.evaluation : '',
+            lot: Number.isInteger(entry.lot) && entry.lot >= 1 ? entry.lot : 1,
+          };
+        });
+        return result;
+      }
+
+      function loadHistory() {
+        const arr = safeReadJson(STORAGE_HISTORY_KEY, []);
+        return Array.isArray(arr) ? arr : [];
+      }
+
+      function sanitizeSegment(str, fallback = 'Evaluation') {
+        const clean = (str || '')
+          .trim()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/\s+/g, '_')
+          .replace(/[^a-zA-Z0-9_-]+/g, '')
+          .replace(/_+/g, '_')
+          .replace(/^_|_$/g, '');
+        return clean || fallback;
+      }
+
+      function buildLotFileBaseName(classe, evaluation, lot) {
+        const clsPart = (classe || '').replace(/\s+/g, '').replace(/[^a-zA-Z0-9_-]+/g, '');
+        const evalPart = sanitizeSegment(evaluation, 'Evaluation');
+        const lotNum = Math.max(1, parseInt(lot, 10) || 1);
+        if (!clsPart) return `${evalPart}_Lot${lotNum}`;
+        return `${clsPart}_${evalPart}_Lot${lotNum}`;
+      }
+
+      function extractDriveFolderId(raw) {
+        const val = (raw || '').trim();
+        if (!val) return '';
+        const match = val.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+        if (match) return match[1];
+        const idParam = val.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (idParam) return idParam[1];
+        return /^[a-zA-Z0-9_-]{10,}$/.test(val) ? val : '';
+      }
+
+      function getDriveTargetUrl() {
+        const id = extractDriveFolderId(state.settings.driveFolderInput);
+        return id ? `https://drive.google.com/drive/folders/${id}` : 'https://drive.google.com/drive/my-drive';
+      }
+
+      const state = {
+        activeView: 'home', // 'home' | 'scan' | 'history'
+        historyFilterClass: 'ALL',
+        stream: null,
+        facingMode: 'environment',
+        activeDeviceId: null,
+        devices: [],
+        torchOn: false,
+        showGrid: true,
+        capturingShot: false,
+        pages: [],
+        editingPageId: null,
+        editorDraft: null,
+        draggedId: null,
+        lastPdfUrl: null,
+        settings: loadSettings(),
+        classLots: loadClassLots(),
+        history: loadHistory(),
+        importing: false,
+        busy: false,
+        manualFileNameEdited: false,
+      };
+
+      const FILTER_LABELS = { original: 'Original', document: 'Document', grayscale: 'Gris', bw: 'N&B' };
+
+      const el = {
+        brandHomeBtn: document.getElementById('brandHomeBtn'),
+        topbarSubtitle: document.getElementById('topbarSubtitle'),
+        viewHome: document.getElementById('viewHome'),
+        viewScan: document.getElementById('viewScan'),
+        viewHistory: document.getElementById('viewHistory'),
+        homeGreeting: document.getElementById('homeGreeting'),
+        heroHistoryCount: document.getElementById('heroHistoryCount'),
+        heroActivePages: document.getElementById('heroActivePages'),
+        homeResumeBanner: document.getElementById('homeResumeBanner'),
+        homeResumeTitle: document.getElementById('homeResumeTitle'),
+        homeResumeDesc: document.getElementById('homeResumeDesc'),
+        homeResumeBtn: document.getElementById('homeResumeBtn'),
+        homeCardScan: document.getElementById('homeCardScan'),
+        homeCardHistory: document.getElementById('homeCardHistory'),
+        homeCardSettings: document.getElementById('homeCardSettings'),
+        homeScanPill: document.getElementById('homeScanPill'),
+        homeHistoryPill: document.getElementById('homeHistoryPill'),
+        homeScriptPill: document.getElementById('homeScriptPill'),
+        homeClassesGrid: document.getElementById('homeClassesGrid'),
+        backHomeFromScanBtn: document.getElementById('backHomeFromScanBtn'),
+        backHomeFromHistoryBtn: document.getElementById('backHomeFromHistoryBtn'),
+        navScanBadge: document.getElementById('navScanBadge'),
+        fullscreenCameraModal: document.getElementById('fullscreenCameraModal'),
+        openFullscreenCamBtn: document.getElementById('openFullscreenCamBtn'),
+        video: document.getElementById('cameraVideo'),
+        gridOverlay: document.getElementById('gridOverlay'),
+        flashLayer: document.getElementById('flashLayer'),
+        fsLotChip: document.getElementById('fsLotChip'),
+        fsTorchBtn: document.getElementById('fsTorchBtn'),
+        toggleGridBtn: document.getElementById('toggleGridBtn'),
+        switchCamBtn: document.getElementById('switchCamBtn'),
+        closeFsCamBtn: document.getElementById('closeFsCamBtn'),
+        cameraErrorBox: document.getElementById('cameraErrorBox'),
+        cameraErrorMessage: document.getElementById('cameraErrorMessage'),
+        fsFallbackNativeBtn: document.getElementById('fsFallbackNativeBtn'),
+        fsFallbackImportBtn: document.getElementById('fsFallbackImportBtn'),
+        fsErrorCloseBtn: document.getElementById('fsErrorCloseBtn'),
+        fsLastThumbBox: document.getElementById('fsLastThumbBox'),
+        fsLastThumbImg: document.getElementById('fsLastThumbImg'),
+        fsUndoLastBtn: document.getElementById('fsUndoLastBtn'),
+        captureBtn: document.getElementById('captureBtn'),
+        fsDoneBtn: document.getElementById('fsDoneBtn'),
+        fsDoneCount: document.getElementById('fsDoneCount'),
+        viewfinderDropZone: document.getElementById('viewfinderDropZone'),
+        captureFilterSelect: document.getElementById('captureFilterSelect'),
+        idleNativeCamBtn: document.getElementById('idleNativeCamBtn'),
+        idleImportBtn: document.getElementById('idleImportBtn'),
+        nativeCameraInput: document.getElementById('nativeCameraInput'),
+        fileUploadInput: document.getElementById('fileUploadInput'),
+        importProgressBox: document.getElementById('importProgressBox'),
+        importProgressText: document.getElementById('importProgressText'),
+        importProgressPct: document.getElementById('importProgressPct'),
+        importProgressFill: document.getElementById('importProgressFill'),
+        importErrorBox: document.getElementById('importErrorBox'),
+        importErrorText: document.getElementById('importErrorText'),
+        closeImportErrorBtn: document.getElementById('closeImportErrorBtn'),
+        lotClassSelect: document.getElementById('lotClassSelect'),
+        lotEvalInput: document.getElementById('lotEvalInput'),
+        lotMinusBtn: document.getElementById('lotMinusBtn'),
+        lotPlusBtn: document.getElementById('lotPlusBtn'),
+        lotNumberLabel: document.getElementById('lotNumberLabel'),
+        lotResetBtn: document.getElementById('lotResetBtn'),
+        lotPagesBadge: document.getElementById('lotPagesBadge'),
+        lotFilePreview: document.getElementById('lotFilePreview'),
+        scriptConfigBadgeBtn: document.getElementById('scriptConfigBadgeBtn'),
+        pagesContainer: document.getElementById('pagesContainer'),
+        listPageCount: document.getElementById('listPageCount'),
+        batchActions: document.getElementById('batchActions'),
+        applyFilterAllBtn: document.getElementById('applyFilterAllBtn'),
+        clearAllBtn: document.getElementById('clearAllBtn'),
+        headerSendBtn: document.getElementById('headerSendBtn'),
+        sendLotDriveBtn: document.getElementById('sendLotDriveBtn'),
+        sendLotDriveLabel: document.getElementById('sendLotDriveLabel'),
+        uploadStatusBox: document.getElementById('uploadStatusBox'),
+        uploadStatusText: document.getElementById('uploadStatusText'),
+        generatePdfBtn: document.getElementById('generatePdfBtn'),
+        generatePdfLabel: document.getElementById('generatePdfLabel'),
+        previewPdfBtn: document.getElementById('previewPdfBtn'),
+        shareGeminiBtn: document.getElementById('shareGeminiBtn'),
+        nativeShareBtn: document.getElementById('nativeShareBtn'),
+        pdfEstimate: document.getElementById('pdfEstimate'),
+        pdfFileName: document.getElementById('pdfFileName'),
+        pdfPageSize: document.getElementById('pdfPageSize'),
+        pdfOrientation: document.getElementById('pdfOrientation'),
+        pdfMargin: document.getElementById('pdfMargin'),
+        pdfQuality: document.getElementById('pdfQuality'),
+        pdfPageNumbers: document.getElementById('pdfPageNumbers'),
+        actionResultBox: document.getElementById('actionResultBox'),
+        actionResultTitle: document.getElementById('actionResultTitle'),
+        actionResultDesc: document.getElementById('actionResultDesc'),
+        actionResultLinks: document.getElementById('actionResultLinks'),
+        closeResultBoxBtn: document.getElementById('closeResultBoxBtn'),
+        historyCount: document.getElementById('historyCount'),
+        historyFilterChips: document.getElementById('historyFilterChips'),
+        historyContainer: document.getElementById('historyContainer'),
+        clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+        openSettingsBtn: document.getElementById('openSettingsBtn'),
+        panelSettingsBtn: document.getElementById('panelSettingsBtn'),
+        settingsModal: document.getElementById('settingsModal'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+        saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+        resetSettingsBtn: document.getElementById('resetSettingsBtn'),
+        tabPanelAppsScript: document.getElementById('tabPanelAppsScript'),
+        tabPanelPhone: document.getElementById('tabPanelPhone'),
+        tabPanelGemini: document.getElementById('tabPanelGemini'),
+        tabPanelDrive: document.getElementById('tabPanelDrive'),
+        cfgAppsScriptUrl: document.getElementById('cfgAppsScriptUrl'),
+        cfgAppsScriptSecret: document.getElementById('cfgAppsScriptSecret'),
+        cfgPhoneAction: document.getElementById('cfgPhoneAction'),
+        cfgConfirmClear: document.getElementById('cfgConfirmClear'),
+        cfgGeminiMode: document.getElementById('cfgGeminiMode'),
+        cfgGeminiPreset: document.getElementById('cfgGeminiPreset'),
+        cfgGeminiPrompt: document.getElementById('cfgGeminiPrompt'),
+        cfgGeminiCopyPrompt: document.getElementById('cfgGeminiCopyPrompt'),
+        cfgGeminiOpenTab: document.getElementById('cfgGeminiOpenTab'),
+        cfgDriveFolder: document.getElementById('cfgDriveFolder'),
+        editorModal: document.getElementById('editorModal'),
+        editorTitle: document.getElementById('editorTitle'),
+        editorCanvas: document.getElementById('editorCanvas'),
+        editorFilter: document.getElementById('editorFilter'),
+        editorBrightness: document.getElementById('editorBrightness'),
+        editorBrightnessVal: document.getElementById('editorBrightnessVal'),
+        editorContrast: document.getElementById('editorContrast'),
+        editorContrastVal: document.getElementById('editorContrastVal'),
+        editorRotateLeft: document.getElementById('editorRotateLeft'),
+        editorRotateRight: document.getElementById('editorRotateRight'),
+        editorResetBtn: document.getElementById('editorResetBtn'),
+        editorCancelBtn: document.getElementById('editorCancelBtn'),
+        editorSaveBtn: document.getElementById('editorSaveBtn'),
+        closeEditorBtn: document.getElementById('closeEditorBtn'),
+        secretModal: document.getElementById('secretModal'),
+        secretPromptForm: document.getElementById('secretPromptForm'),
+        secretPromptInput: document.getElementById('secretPromptInput'),
+        secretPromptError: document.getElementById('secretPromptError'),
+        closeSecretBtn: document.getElementById('closeSecretBtn'),
+        cancelSecretBtn: document.getElementById('cancelSecretBtn'),
+        toast: document.getElementById('toast'),
+      };
+
+      function persistSettings() { safeWriteJson(STORAGE_SETTINGS_KEY, state.settings); }
+      function persistClassLots() { safeWriteJson(STORAGE_CLASSES_KEY, state.classLots); }
+      function persistHistory() { safeWriteJson(STORAGE_HISTORY_KEY, state.history); }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('visible'), 2800);
+      }
+
+      // ============================================================
+      // Multi-Screen Navigation (Home / Scan / History)
+      // ============================================================
+      function navigateTo(viewName) {
+        if (viewName === 'settings') {
+          openSettingsModal('appsscript');
+          return;
+        }
+        state.activeView = viewName;
+        el.viewHome.classList.toggle('hidden', viewName !== 'home');
+        el.viewScan.classList.toggle('hidden', viewName !== 'scan');
+        el.viewHistory.classList.toggle('hidden', viewName !== 'history');
+
+        document.querySelectorAll('.nav-tab').forEach((tab) => {
+          tab.classList.toggle('active', tab.dataset.nav === viewName);
+        });
+
+        el.topbarSubtitle.textContent =
+          viewName === 'home'
+            ? 'Votre scanner de copies vers Google Drive'
+            : viewName === 'scan'
+              ? 'Préparez et envoyez votre lot de copies'
+              : 'Consultez vos lots déjà envoyés';
+
+        if (viewName === 'home') renderHomeDashboard();
+        if (viewName === 'history') renderHistory();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function renderHomeDashboard() {
+        const hour = new Date().getHours();
+        el.homeGreeting.textContent = hour >= 18 || hour < 5 ? 'Bonsoir !' : 'Bonjour !';
+
+        const hCount = state.history.length;
+        const pCount = state.pages.length;
+        el.heroHistoryCount.textContent = hCount > 1 ? `${hCount} lots envoyés` : `${hCount} lot envoyé`;
+        el.heroActivePages.textContent = pCount > 1 ? `${pCount} photos en attente` : `${pCount} photo en attente`;
+        el.homeHistoryPill.textContent = hCount > 1 ? `${hCount} lots` : `${hCount} lot`;
+        el.homeScanPill.textContent = pCount > 0 ? `${pCount} page${pCount > 1 ? 's' : ''} prête${pCount > 1 ? 's' : ''}` : 'Caméra plein écran';
+
+        const hasUrl = Boolean((state.settings.appsScriptUrl || '').trim());
+        el.homeScriptPill.textContent = hasUrl ? 'Drive prêt' : 'À configurer';
+
+        if (pCount > 0) {
+          const { classe, lot } = getCurrentClassLot();
+          el.homeResumeTitle.textContent = `${pCount} photo${pCount > 1 ? 's' : ''} en cours${classe ? ` — ${classe} (Lot ${lot})` : ''}`;
+          el.homeResumeDesc.textContent = 'Vos copies sont sauvegardées dans cette séance, prêtes à être complétées ou envoyées sur Drive.';
+          el.homeResumeBanner.classList.remove('hidden');
+        } else {
+          el.homeResumeBanner.classList.add('hidden');
+        }
+
+        // Render the 6 colorful quick class tiles
+        el.homeClassesGrid.innerHTML = '';
+        CLASSES.forEach((cls, idx) => {
+          const info = state.classLots[cls] || { evaluation: '', lot: 1 };
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = `class-tile class-tile-c${idx}`;
+          tile.innerHTML = `
+            <div class="class-tile-top">
+              <span class="class-tile-name">${escapeHtml(cls)}</span>
+              <span class="class-tile-lot">Lot ${info.lot}</span>
+            </div>
+            <div class="class-tile-eval">${escapeHtml(info.evaluation || 'Nouvelle évaluation')}</div>
+          `;
+          tile.addEventListener('click', () => {
+            state.settings.selectedClass = cls;
+            state.manualFileNameEdited = false;
+            persistSettings();
+            syncLotUI();
+            navigateTo('scan');
+          });
+          el.homeClassesGrid.appendChild(tile);
+        });
+      }
+
+      // ============================================================
+      // Result Banner & Clipboard Helpers
+      // ============================================================
+      function showActionResult(type, title, description, actions = []) {
+        el.actionResultBox.className = `banner ${type}`;
+        el.actionResultTitle.textContent = title;
+        el.actionResultDesc.textContent = description;
+        el.actionResultLinks.innerHTML = '';
+        actions.forEach((act) => {
+          if (act.href) {
+            const a = document.createElement('a');
+            a.href = act.href;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = act.label;
+            a.className = 'btn btn-primary btn-sm';
+            el.actionResultLinks.appendChild(a);
+          } else if (act.onClick) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = act.label;
+            b.className = 'btn btn-secondary btn-sm';
+            b.addEventListener('click', act.onClick);
+            el.actionResultLinks.appendChild(b);
+          }
+        });
+        el.actionResultBox.classList.remove('hidden');
+      }
+
+      function hideActionResult() { el.actionResultBox.classList.add('hidden'); }
+
+      async function copyTextToClipboard(text) {
+        if (!text) return false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; }
+        } catch {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          const ok = document.execCommand('copy'); ta.remove();
+          return ok;
+        } catch { return false; }
+      }
+
+      // ============================================================
+      // Lot Settings Synchronization
+      // ============================================================
+      function getCurrentClassLot() {
+        const cls = el.lotClassSelect.value;
+        if (!cls || !state.classLots[cls]) return { classe: '', evaluation: el.lotEvalInput.value.trim(), lot: 1 };
+        return { classe: cls, evaluation: state.classLots[cls].evaluation, lot: state.classLots[cls].lot };
+      }
+
+      function updateFullscreenCameraHUD() {
+        const n = state.pages.length;
+        const { classe, lot } = getCurrentClassLot();
+        const pageStr = `${n} page${n > 1 ? 's' : ''}`;
+        el.fsLotChip.textContent = classe ? `${classe} · Lot ${lot} · ${pageStr}` : pageStr;
+        el.fsDoneCount.textContent = n > 0 ? `(${n})` : '';
+
+        if (n > 0) {
+          el.fsLastThumbImg.src = state.pages[n - 1].thumbUrl;
+          el.fsLastThumbBox.classList.remove('hidden');
+          el.fsUndoLastBtn.classList.remove('hidden');
+        } else {
+          el.fsLastThumbBox.classList.add('hidden');
+          el.fsUndoLastBtn.classList.add('hidden');
+        }
+      }
+
+      function syncLotUI() {
+        const cls = state.settings.selectedClass;
+        el.lotClassSelect.value = CLASSES.includes(cls) ? cls : '';
+        const activeCls = el.lotClassSelect.value;
+
+        if (activeCls && state.classLots[activeCls]) {
+          el.lotEvalInput.value = state.classLots[activeCls].evaluation;
+          const lotNum = state.classLots[activeCls].lot;
+          el.lotNumberLabel.textContent = `Lot ${lotNum}`;
+          el.lotMinusBtn.disabled = lotNum <= 1;
+          el.lotPlusBtn.disabled = false;
+          el.lotResetBtn.disabled = false;
+          el.lotClassSelect.classList.remove('invalid');
+
+          const baseName = buildLotFileBaseName(activeCls, state.classLots[activeCls].evaluation, lotNum);
+          el.lotFilePreview.textContent = `${baseName}.pdf`;
+          if (!state.manualFileNameEdited) el.pdfFileName.value = baseName;
+        } else {
+          el.lotNumberLabel.textContent = 'Lot 1';
+          el.lotMinusBtn.disabled = true;
+          el.lotPlusBtn.disabled = true;
+          el.lotResetBtn.disabled = true;
+          el.lotFilePreview.textContent = 'Choisissez une classe…';
+          if (!state.manualFileNameEdited) el.pdfFileName.value = buildLotFileBaseName('', el.lotEvalInput.value, 1);
+        }
+
+        const hasUrl = Boolean((state.settings.appsScriptUrl || '').trim());
+        el.scriptConfigBadgeBtn.textContent = hasUrl ? '✓ Apps Script prêt' : '⚠ Configurer Apps Script';
+        el.scriptConfigBadgeBtn.style.color = hasUrl ? 'var(--success)' : 'var(--warning)';
+        updateFullscreenCameraHUD();
+      }
+
+      function applySettingsToMainUI() {
+        el.pdfPageSize.value = state.settings.pdfPageSize;
+        el.pdfOrientation.value = state.settings.pdfOrientation;
+        el.pdfMargin.value = state.settings.pdfMargin;
+        el.pdfQuality.value = state.settings.pdfQuality;
+        el.pdfPageNumbers.checked = Boolean(state.settings.pdfPageNumbers);
+        el.generatePdfLabel.textContent =
+          state.settings.phoneAction === 'share_or_download'
+            ? 'Partager / Télécharger sur téléphone'
+            : 'Télécharger le PDF sur le téléphone';
+        syncLotUI();
+        renderHomeDashboard();
+      }
+
+      // ============================================================
+      // Fullscreen Live Camera Management
+      // ============================================================
+      async function openFullscreenCamera(deviceId = null) {
+        el.fullscreenCameraModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        el.cameraErrorBox.classList.add('hidden');
+        el.gridOverlay.classList.toggle('hidden', !state.showGrid);
+        el.toggleGridBtn.classList.toggle('active', state.showGrid);
+        el.captureBtn.disabled = true;
+        updateFullscreenCameraHUD();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          el.cameraErrorMessage.textContent =
+            "La caméra en direct n'est pas autorisée dans ce navigateur. Utilisez « Photo mobile » ou « Importer des photos ».";
+          el.cameraErrorBox.classList.remove('hidden');
+          return;
+        }
+
+        stopCameraStream();
+        const videoConstraints = deviceId
+          ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1440 } }
+          : { facingMode: { ideal: state.facingMode }, width: { ideal: 1920 }, height: { ideal: 1440 } };
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+          state.stream = stream;
+          const track = stream.getVideoTracks()[0];
+          const settings = track.getSettings ? track.getSettings() : {};
+          state.activeDeviceId = settings.deviceId || deviceId || null;
+          state.torchOn = false;
+
+          // Check torch capability if supported by phone rear camera
+          try {
+            const caps = track.getCapabilities ? track.getCapabilities() : {};
+            el.fsTorchBtn.classList.toggle('hidden', !caps.torch);
+            el.fsTorchBtn.classList.remove('active');
+          } catch {
+            el.fsTorchBtn.classList.add('hidden');
+          }
+
+          el.video.srcObject = stream;
+          await el.video.play();
+          el.captureBtn.disabled = false;
+
+          // Enumerate cameras for quick switch
+          try {
+            const all = await navigator.mediaDevices.enumerateDevices();
+            state.devices = all.filter((d) => d.kind === 'videoinput');
+          } catch {}
+        } catch (err) {
+          let message = "Impossible d'ouvrir la caméra en direct. Essayez « Photo mobile » ou « Importer des photos ».";
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+            message = "Permission caméra refusée. Autorisez l'accès à la caméra dans Chrome, ou utilisez « Photo mobile ».";
+          } else if (err && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
+            message = "Aucune caméra détectée sur cet appareil. Utilisez « Importer des photos ».";
+          } else if (err && err.name === 'NotReadableError') {
+            message = "La caméra est déjà utilisée par une autre application.";
+          }
+          el.cameraErrorMessage.textContent = message;
+          el.cameraErrorBox.classList.remove('hidden');
+        }
+      }
+
+      function stopCameraStream() {
+        if (state.stream) {
+          state.stream.getTracks().forEach((t) => t.stop());
+          state.stream = null;
+        }
+        el.video.srcObject = null;
+        state.torchOn = false;
+        el.fsTorchBtn.classList.add('hidden');
+        el.captureBtn.disabled = true;
+      }
+
+      function closeFullscreenCamera() {
+        stopCameraStream();
+        el.fullscreenCameraModal.classList.add('hidden');
+        document.body.style.overflow = '';
+        renderPagesList();
+        renderHomeDashboard();
+      }
+
+      async function toggleTorch() {
+        if (!state.stream) return;
+        const track = state.stream.getVideoTracks()[0];
+        if (!track || !track.applyConstraints) return;
+        try {
+          state.torchOn = !state.torchOn;
+          await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
+          el.fsTorchBtn.classList.toggle('active', state.torchOn);
+        } catch {
+          state.torchOn = false;
+          el.fsTorchBtn.classList.remove('active');
+        }
+      }
+
+      // ============================================================
+      // Memory-Safe Sequential Image Processing (Tablet & Phone Fix)
+      // ============================================================
+      function clampByte(v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
+
+      function loadImageElementFromDataUrl(dataUrl) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error("Impossible de décoder l'image"));
+          img.src = dataUrl;
+        });
+      }
+
+      function loadImageFromFileSafe(file, timeoutMs = 25000) {
+        return new Promise((resolve, reject) => {
+          const objectUrl = URL.createObjectURL(file);
+          const img = new Image();
+          let settled = false;
+          const cleanup = () => { URL.revokeObjectURL(objectUrl); clearTimeout(timer); };
+          const timer = setTimeout(() => {
+            if (settled) return; settled = true; img.src = ''; cleanup();
+            reject(new Error(`Délai dépassé pour « ${file.name || 'photo'} »`));
+          }, timeoutMs);
+          img.onload = () => { if (settled) return; settled = true; cleanup(); resolve(img); };
+          img.onerror = () => { if (settled) return; settled = true; cleanup(); reject(new Error(`Format non lisible : « ${file.name || 'photo'} »`)); };
+          img.src = objectUrl;
+        });
+      }
+
+      function releaseCanvas(canvas) { if (canvas) { canvas.width = 0; canvas.height = 0; } }
+
+      function computeTargetDims(srcW, srcH, maxWidth = 1600, maxHeight = 2400) {
+        let w = srcW, h = srcH;
+        if (w > maxWidth) { const r = maxWidth / w; w = Math.round(w * r); h = Math.round(h * r); }
+        if (h > maxHeight) { const r = maxHeight / h; w = Math.round(w * r); h = Math.round(h * r); }
+        return { w: Math.max(1, w), h: Math.max(1, h) };
+      }
+
+      function applyPixelFilters(ctx, w, h, filter, brightness, contrast) {
+        if (filter === 'original' && brightness === 0 && contrast === 0) return;
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const len = data.length;
+        let meanLum = 140;
+        if (filter === 'bw') {
+          let sum = 0, count = 0;
+          for (let i = 0; i < len; i += 16) { sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]; count++; }
+          meanLum = count ? sum / count : 140;
+        }
+        const userBright = brightness * 1.4;
+        const userContrastFactor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+        for (let i = 0; i < len; i += 4) {
+          let r = data[i], g = data[i + 1], b = data[i + 2];
+          if (filter === 'document') {
+            r = (r - 120) * 1.32 + 138; g = (g - 120) * 1.32 + 138; b = (b - 120) * 1.32 + 138;
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = lum + (r - lum) * 0.82; g = lum + (g - lum) * 0.82; b = lum + (b - lum) * 0.82;
+          } else if (filter === 'grayscale') {
+            let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            lum = (lum - 128) * 1.15 + 132;
+            r = g = b = lum;
+          } else if (filter === 'bw') {
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            const threshold = Math.max(70, Math.min(200, meanLum * 0.88));
+            r = g = b = (lum - threshold) * 4.2 + 128;
+          }
+          if (contrast !== 0) {
+            r = (r - 128) * userContrastFactor + 128; g = (g - 128) * userContrastFactor + 128; b = (b - 128) * userContrastFactor + 128;
+          }
+          if (brightness !== 0) { r += userBright; g += userBright; b += userBright; }
+          data[i] = clampByte(r); data[i + 1] = clampByte(g); data[i + 2] = clampByte(b);
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      async function renderPageToCanvas(page, maxWidth = 1600) {
+        const img = await loadImageElementFromDataUrl(page.baseJpegDataUrl);
+        const rot = ((page.rotation % 360) + 360) % 360;
+        const swapped = rot === 90 || rot === 270;
+        const rawW = swapped ? img.naturalHeight || img.height : img.naturalWidth || img.width;
+        const rawH = swapped ? img.naturalWidth || img.width : img.naturalHeight || img.height;
+        const { w: targetW, h: targetH } = computeTargetDims(rawW, rawH, maxWidth, 2400);
+
+        const out = document.createElement('canvas');
+        out.width = targetW; out.height = targetH;
+        const ctx = out.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, targetW, targetH);
+        ctx.save();
+        ctx.translate(targetW / 2, targetH / 2);
+        ctx.rotate((rot * Math.PI) / 180);
+        const drawW = swapped ? targetH : targetW;
+        const drawH = swapped ? targetW : targetH;
+        ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
+        applyPixelFilters(ctx, targetW, targetH, page.filter, page.brightness, page.contrast);
+        return out;
+      }
+
+      async function generateThumbnail(page) {
+        const canvas = await renderPageToCanvas(page, 220);
+        const thumb = canvas.toDataURL('image/jpeg', 0.72);
+        releaseCanvas(canvas);
+        return thumb;
+      }
+
+      function estimateBase64Bytes(dataUrl) {
+        const idx = dataUrl.indexOf(',');
+        return Math.floor(((idx >= 0 ? dataUrl.length - idx - 1 : dataUrl.length) * 3) / 4);
+      }
+
+      async function addCompressedSource(imgOrCanvas) {
+        const srcW = imgOrCanvas.naturalWidth || imgOrCanvas.width;
+        const srcH = imgOrCanvas.naturalHeight || imgOrCanvas.height;
+        const { w, h } = computeTargetDims(srcW, srcH, 1600, 2400);
+
+        const workCanvas = document.createElement('canvas');
+        workCanvas.width = w; workCanvas.height = h;
+        const ctx = workCanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(imgOrCanvas, 0, 0, w, h);
+        const baseJpegDataUrl = workCanvas.toDataURL('image/jpeg', 0.78);
+        releaseCanvas(workCanvas);
+
+        const page = {
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          baseJpegDataUrl,
+          baseByteSize: estimateBase64Bytes(baseJpegDataUrl),
+          width: w,
+          height: h,
+          rotation: 0,
+          filter: el.captureFilterSelect.value,
+          brightness: 0,
+          contrast: 0,
+          thumbUrl: '',
+        };
+        page.thumbUrl = await generateThumbnail(page);
+        state.pages.push(page);
+        return page;
+      }
+
+      async function captureFromVideo() {
+        if (!state.stream || !el.video.videoWidth || state.capturingShot) return;
+        state.capturingShot = true;
+
+        // Immediate tactile & visual shutter feedback
+        if (navigator.vibrate) { try { navigator.vibrate(30); } catch {} }
+        el.flashLayer.classList.remove('shutter-flash');
+        void el.flashLayer.offsetWidth;
+        el.flashLayer.classList.add('shutter-flash');
+
+        const snap = document.createElement('canvas');
+        snap.width = el.video.videoWidth;
+        snap.height = el.video.videoHeight;
+        snap.getContext('2d').drawImage(el.video, 0, 0, snap.width, snap.height);
+
+        try {
+          await addCompressedSource(snap);
+          updateFullscreenCameraHUD();
+          updateCountsAndButtons();
+        } catch (err) {
+          showToast('Erreur lors de la capture');
+          console.error(err);
+        } finally {
+          releaseCanvas(snap);
+          setTimeout(() => { state.capturingShot = false; }, 180);
+        }
+      }
+
+      async function importImageFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) =>
+          (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name || '')
+        );
+        if (!files.length) { showToast('Aucune image valide sélectionnée'); return; }
+        if (state.importing) return;
+
+        state.importing = true;
+        updateCountsAndButtons();
+        el.importErrorBox.classList.add('hidden');
+        el.importProgressBox.classList.remove('hidden');
+
+        let added = 0;
+        const errors = [];
+
+        for (let i = 0; i < files.length; i++) {
+          const pct = Math.round((i / files.length) * 100);
+          el.importProgressText.textContent = `Traitement de la photo ${i + 1} / ${files.length}…`;
+          el.importProgressPct.textContent = `${pct} %`;
+          el.importProgressFill.style.width = `${Math.max(6, pct)}%`;
+          await new Promise((r) => setTimeout(r, 25));
+
+          try {
+            const img = await loadImageFromFileSafe(files[i]);
+            await addCompressedSource(img);
+            img.src = '';
+            added++;
+            renderPagesList();
+          } catch (err) {
+            errors.push(err && err.message ? err.message : `Échec photo ${i + 1}`);
+          }
+        }
+
+        el.importProgressFill.style.width = '100%';
+        el.importProgressPct.textContent = '100 %';
+        await new Promise((r) => setTimeout(r, 180));
+        el.importProgressBox.classList.add('hidden');
+
+        state.importing = false;
+        updateCountsAndButtons();
+        renderHomeDashboard();
+
+        if (errors.length > 0) {
+          el.importErrorText.textContent = `${errors.length} photo(s) n'ont pas pu être importées : ${errors.join(' · ')}`;
+          el.importErrorBox.classList.remove('hidden');
+        }
+        if (added > 0) showToast(added === 1 ? '1 photo ajoutée au lot' : `${added} photos ajoutées au lot`);
+      }
+
+      // ============================================================
+      // Pages List & Counters UI
+      // ============================================================
+      function updateCountsAndButtons() {
+        const n = state.pages.length;
+        const disabled = n === 0 || state.busy || state.importing;
+
+        el.listPageCount.textContent = String(n);
+        el.batchActions.classList.toggle('hidden', n === 0 || state.importing);
+
+        el.navScanBadge.textContent = String(n);
+        el.navScanBadge.classList.toggle('hidden', n === 0);
+
+        el.lotPagesBadge.textContent =
+          n === 0 ? '0 photo prête dans ce lot' : n === 1 ? '1 photo prête dans ce lot' : `${n} photos prêtes dans ce lot`;
+        el.lotPagesBadge.classList.toggle('ready', n > 0);
+
+        el.headerSendBtn.disabled = disabled;
+        el.sendLotDriveBtn.disabled = disabled;
+        el.generatePdfBtn.disabled = disabled;
+        el.previewPdfBtn.disabled = disabled;
+        el.shareGeminiBtn.disabled = disabled;
+        el.nativeShareBtn.disabled = disabled;
+        el.openFullscreenCamBtn.disabled = state.importing;
+        el.idleImportBtn.disabled = state.importing;
+        el.idleNativeCamBtn.disabled = state.importing;
+
+        if (n === 0) {
+          el.pdfEstimate.textContent = '';
+        } else {
+          const totalBytes = state.pages.reduce((sum, p) => sum + (p.baseByteSize || 180000), 0);
+          const totalKb = Math.max(1, Math.round(totalBytes / 1024));
+          el.pdfEstimate.textContent = totalKb >= 1024 ? `~${(totalKb / 1024).toFixed(1)} Mo` : `~${totalKb} Ko`;
+        }
+      }
+
+      function renderPagesList() {
+        updateCountsAndButtons();
+        updateFullscreenCameraHUD();
+
+        if (state.pages.length === 0) {
+          el.pagesContainer.innerHTML = `
+            <div class="empty-state">
+              <strong>Aucune photo dans ce lot</strong>
+              <p>Appuyez sur « Caméra en direct — Plein écran » ou « Importer des photos » pour commencer.</p>
+            </div>
+          `;
+          return;
+        }
+
+        el.pagesContainer.innerHTML = '';
+        state.pages.forEach((page, index) => {
+          const swapped = page.rotation % 180 !== 0;
+          const dispW = swapped ? page.height : page.width;
+          const dispH = swapped ? page.width : page.height;
+          const kb = Math.max(1, Math.round((page.baseByteSize || 0) / 1024));
+
+          const card = document.createElement('div');
+          card.className = 'page-card';
+          card.draggable = true;
+          card.dataset.id = page.id;
+          card.innerHTML = `
+            <button type="button" data-action="edit" class="page-thumb-btn" title="Ouvrir l'éditeur">
+              <img src="${page.thumbUrl}" alt="Page ${index + 1}" />
+              <span class="page-num-pill">${index + 1}</span>
+            </button>
+            <div class="page-meta">
+              <div class="page-meta-top">
+                <span class="page-name">Page ${index + 1}</span>
+                <span class="filter-pill">${FILTER_LABELS[page.filter] || page.filter}</span>
+              </div>
+              <div class="page-dims">${dispW} × ${dispH} px · ~${kb} Ko ${page.rotation ? `· ${page.rotation}°` : ''}</div>
+            </div>
+            <div class="page-actions">
+              <button type="button" data-action="up" ${index === 0 ? 'disabled' : ''} class="btn-icon" title="Monter">↑</button>
+              <button type="button" data-action="down" ${index === state.pages.length - 1 ? 'disabled' : ''} class="btn-icon" title="Descendre">↓</button>
+              <button type="button" data-action="rotate" class="btn-icon" title="Pivoter 90°">↻</button>
+              <button type="button" data-action="edit" class="btn-icon" title="Éditer">✎</button>
+              <button type="button" data-action="delete" class="btn-icon danger" title="Supprimer">✕</button>
+            </div>
+          `;
+
+          card.addEventListener('click', async (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const action = btn.dataset.action;
+            const idx = state.pages.findIndex((p) => p.id === page.id);
+            if (idx === -1) return;
+            if (action === 'up' && idx > 0) {
+              [state.pages[idx - 1], state.pages[idx]] = [state.pages[idx], state.pages[idx - 1]];
+              renderPagesList();
+            } else if (action === 'down' && idx < state.pages.length - 1) {
+              [state.pages[idx + 1], state.pages[idx]] = [state.pages[idx], state.pages[idx + 1]];
+              renderPagesList();
+            } else if (action === 'rotate') {
+              page.rotation = (page.rotation + 90) % 360;
+              page.thumbUrl = await generateThumbnail(page);
+              renderPagesList();
+            } else if (action === 'edit') {
+              openEditor(page.id);
+            } else if (action === 'delete') {
+              state.pages.splice(idx, 1);
+              renderPagesList();
+              renderHomeDashboard();
+            }
+          });
+
+          card.addEventListener('dragstart', () => { state.draggedId = page.id; card.classList.add('dragging'); });
+          card.addEventListener('dragend', () => {
+            state.draggedId = null; card.classList.remove('dragging');
+            el.pagesContainer.querySelectorAll('.drag-target').forEach((c) => c.classList.remove('drag-target'));
+          });
+          card.addEventListener('dragover', (e) => { if (!state.draggedId || state.draggedId === page.id) return; e.preventDefault(); card.classList.add('drag-target'); });
+          card.addEventListener('dragleave', () => card.classList.remove('drag-target'));
+          card.addEventListener('drop', (e) => {
+            e.preventDefault(); card.classList.remove('drag-target');
+            if (!state.draggedId || state.draggedId === page.id) return;
+            const fromIdx = state.pages.findIndex((p) => p.id === state.draggedId);
+            const toIdx = state.pages.findIndex((p) => p.id === page.id);
+            if (fromIdx === -1 || toIdx === -1) return;
+            const [moved] = state.pages.splice(fromIdx, 1);
+            state.pages.splice(toIdx, 0, moved);
+            renderPagesList();
+          });
+
+          el.pagesContainer.appendChild(card);
+        });
+      }
+
+      // ============================================================
+      // History View with Class Filter Chips
+      // ============================================================
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderHistory() {
+        el.historyCount.textContent = String(state.history.length);
+        el.clearHistoryBtn.classList.toggle('hidden', state.history.length === 0);
+
+        // Class filter chips
+        el.historyFilterChips.innerHTML = '';
+        ['ALL', ...CLASSES].forEach((cls) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `filter-chip${state.historyFilterClass === cls ? ' active' : ''}`;
+          btn.textContent = cls === 'ALL' ? `Toutes (${state.history.length})` : cls;
+          btn.addEventListener('click', () => {
+            state.historyFilterClass = cls;
+            renderHistory();
+          });
+          el.historyFilterChips.appendChild(btn);
+        });
+
+        const filtered =
+          state.historyFilterClass === 'ALL'
+            ? state.history
+            : state.history.filter((item) => item.classe === state.historyFilterClass);
+
+        if (filtered.length === 0) {
+          el.historyContainer.innerHTML = `<div class="history-empty">Aucun lot envoyé${state.historyFilterClass !== 'ALL' ? ` pour ${escapeHtml(state.historyFilterClass)}` : ''} pour le moment.</div>`;
+          return;
+        }
+
+        const rows = filtered.map((item) => {
+          const fileCell = item.fileUrl
+            ? `<a href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--link);text-decoration:none;font-weight:600;">${escapeHtml(item.fileName)}</a>`
+            : `<span>${escapeHtml(item.fileName)}</span>`;
+          return `
+            <tr>
+              <td style="color:var(--muted);font-variant-numeric:tabular-nums;">${escapeHtml(item.dateStr)}</td>
+              <td><strong>${escapeHtml(item.classe)}</strong></td>
+              <td>${escapeHtml(item.evaluation || '—')}</td>
+              <td><span class="filter-pill">Lot ${escapeHtml(item.lot)}</span></td>
+              <td>${fileCell}</td>
+            </tr>
+          `;
+        }).join('');
+
+        el.historyContainer.innerHTML = `
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Date / Heure</th>
+                <th>Classe</th>
+                <th>Évaluation</th>
+                <th>Lot</th>
+                <th>Fichier PDF</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      function addHistoryEntry({ classe, evaluation, lot, fileName, fileUrl }) {
+        const dateStr = new Date().toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        state.history.unshift({ dateStr, classe, evaluation, lot, fileName, fileUrl: fileUrl || '' });
+        if (state.history.length > 100) state.history.length = 100;
+        persistHistory();
+        renderHistory();
+        renderHomeDashboard();
+      }
+
+      // ============================================================
+      // Page Editor Modal
+      // ============================================================
+      async function openEditor(pageId) {
+        const idx = state.pages.findIndex((p) => p.id === pageId);
+        if (idx === -1) return;
+        const p = state.pages[idx];
+        state.editingPageId = pageId;
+        state.editorDraft = { baseJpegDataUrl: p.baseJpegDataUrl, rotation: p.rotation, filter: p.filter, brightness: p.brightness, contrast: p.contrast };
+        el.editorTitle.textContent = `Éditer la page ${idx + 1}`;
+        syncEditorControls();
+        el.editorModal.classList.remove('hidden');
+        await drawEditorPreview();
+      }
+      function closeEditor() { state.editingPageId = null; state.editorDraft = null; el.editorModal.classList.add('hidden'); }
+      function syncEditorControls() {
+        const d = state.editorDraft; if (!d) return;
+        el.editorFilter.value = d.filter;
+        el.editorBrightness.value = String(d.brightness);
+        el.editorBrightnessVal.textContent = d.brightness > 0 ? `+${d.brightness}` : String(d.brightness);
+        el.editorContrast.value = String(d.contrast);
+        el.editorContrastVal.textContent = d.contrast > 0 ? `+${d.contrast}` : String(d.contrast);
+      }
+      async function drawEditorPreview() {
+        if (!state.editorDraft) return;
+        const rendered = await renderPageToCanvas(state.editorDraft, 800);
+        el.editorCanvas.width = rendered.width; el.editorCanvas.height = rendered.height;
+        el.editorCanvas.getContext('2d').drawImage(rendered, 0, 0);
+        releaseCanvas(rendered);
+      }
+
+      // ============================================================
+      // Settings & Secret Modals
+      // ============================================================
+      function switchSettingsTab(tabName) {
+        el.settingsModal.querySelectorAll('[role="tab"]').forEach((btn) => {
+          btn.setAttribute('aria-selected', btn.dataset.tab === tabName ? 'true' : 'false');
+        });
+        el.tabPanelAppsScript.classList.toggle('hidden', tabName !== 'appsscript');
+        el.tabPanelPhone.classList.toggle('hidden', tabName !== 'phone');
+        el.tabPanelGemini.classList.toggle('hidden', tabName !== 'gemini');
+        el.tabPanelDrive.classList.toggle('hidden', tabName !== 'drive');
+      }
+
+      function openSettingsModal(initialTab = 'appsscript') {
+        const s = state.settings;
+        el.cfgAppsScriptUrl.value = s.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL;
+        el.cfgAppsScriptSecret.value = getSessionSecret();
+        el.cfgPhoneAction.value = s.phoneAction;
+        el.cfgConfirmClear.checked = Boolean(s.confirmClear);
+        el.cfgGeminiMode.value = s.geminiMode;
+        el.cfgGeminiPreset.value = s.geminiPreset;
+        el.cfgGeminiPrompt.value = s.geminiPrompt;
+        el.cfgGeminiCopyPrompt.checked = Boolean(s.geminiCopyPrompt);
+        el.cfgGeminiOpenTab.checked = Boolean(s.geminiOpenTab);
+        el.cfgDriveFolder.value = s.driveFolderInput || '';
+        switchSettingsTab(initialTab);
+        el.settingsModal.classList.remove('hidden');
+      }
+      function closeSettingsModal() { el.settingsModal.classList.add('hidden'); }
+
+      function openSecretModal(errorMessage = '') {
+        el.secretPromptInput.value = '';
+        if (errorMessage) {
+          el.secretPromptError.textContent = errorMessage;
+          el.secretPromptError.classList.remove('hidden');
+        } else {
+          el.secretPromptError.textContent = '';
+          el.secretPromptError.classList.add('hidden');
+        }
+        el.secretModal.classList.remove('hidden');
+        setTimeout(() => el.secretPromptInput.focus(), 40);
+      }
+      function closeSecretModal() {
+        el.secretModal.classList.add('hidden');
+        el.secretPromptInput.value = '';
+      }
+
+      // ============================================================
+      // Pure-JS PDF 1.4 Engine + Pure Base64 Conversion
+      // ============================================================
+      function dataUrlToUint8Array(dataUrl) {
+        const bin = atob(dataUrl.split(',')[1]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      function blobToPureBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            if (typeof reader.result !== 'string') { reject(new Error('Échec de conversion Base64')); return; }
+            const idx = reader.result.indexOf(',');
+            resolve(idx >= 0 ? reader.result.slice(idx + 1) : reader.result);
+          };
+          reader.onerror = () => reject(new Error('Erreur de lecture du PDF en Base64'));
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      function encodePdfUtf16Hex(str) {
+        let hex = 'FEFF';
+        for (let i = 0; i < str.length; i++) hex += str.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0');
+        return `<${hex}>`;
+      }
+
+      function buildPdfBlob(pageEntries, options) {
+        const encoder = new TextEncoder();
+        const chunks = [];
+        let byteOffset = 0;
+        const writeBytes = (u8) => { chunks.push(u8); byteOffset += u8.length; };
+        const writeStr = (str) => writeBytes(encoder.encode(str));
+
+        writeStr('%PDF-1.4\n');
+        writeBytes(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+
+        const totalPages = pageEntries.length;
+        const totalObjects = 4 + totalPages * 3;
+        const offsets = new Array(totalObjects + 1).fill(0);
+        const beginObj = (id) => { offsets[id] = byteOffset; writeStr(`${id} 0 obj\n`); };
+        const endObj = () => writeStr('\nendobj\n');
+
+        beginObj(1); writeStr('<< /Type /Catalog /Pages 2 0 R >>'); endObj();
+        const kids = Array.from({ length: totalPages }, (_, i) => `${5 + i * 3 + 2} 0 R`).join(' ');
+        beginObj(2); writeStr(`<< /Type /Pages /Kids [ ${kids} ] /Count ${totalPages} >>`); endObj();
+        beginObj(3); writeStr('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'); endObj();
+
+        const now = new Date();
+        const pdfDate = 'D:' + now.getUTCFullYear() + String(now.getUTCMonth() + 1).padStart(2, '0') + String(now.getUTCDate()).padStart(2, '0') + String(now.getUTCHours()).padStart(2, '0') + String(now.getUTCMinutes()).padStart(2, '0') + String(now.getUTCSeconds()).padStart(2, '0') + 'Z';
+        beginObj(4);
+        writeStr(`<< /Title ${encodePdfUtf16Hex(options.title || 'Document Scan')} /Creator (CamScan PDF) /Producer (CamScan PDF Pure JS Engine) /CreationDate (${pdfDate}) >>`);
+        endObj();
+
+        const marginMap = { none: 0, small: 22.68, normal: 42.52 };
+        const baseMargin = options.pageSize === 'fit' ? 0 : (marginMap[options.margin] ?? 22.68);
+
+        for (let i = 0; i < totalPages; i++) {
+          const entry = pageEntries[i];
+          const imgObjId = 5 + i * 3;
+          const contentObjId = 5 + i * 3 + 1;
+          const pageObjId = 5 + i * 3 + 2;
+
+          let pageW, pageH;
+          if (options.pageSize === 'fit') {
+            pageW = 595.28; pageH = pageW * (entry.height / entry.width);
+            if (pageH > 14000) { pageW *= 14000 / pageH; pageH = 14000; }
+          } else {
+            const shortSide = options.pageSize === 'letter' ? 612 : 595.28;
+            const longSide = options.pageSize === 'letter' ? 792 : 841.89;
+            const isLandscape = options.orientation === 'landscape' || (options.orientation === 'auto' && entry.width > entry.height);
+            pageW = isLandscape ? longSide : shortSide;
+            pageH = isLandscape ? shortSide : longSide;
+          }
+
+          const footerExtra = options.includePageNumbers ? 16 : 0;
+          const marginX = Math.min(baseMargin, pageW * 0.2);
+          const marginTop = Math.min(baseMargin, pageH * 0.2);
+          const marginBottom = Math.min(baseMargin + footerExtra, pageH * 0.25);
+          const availW = Math.max(10, pageW - marginX * 2);
+          const availH = Math.max(10, pageH - marginTop - marginBottom);
+          const scale = Math.min(availW / entry.width, availH / entry.height);
+          const drawW = entry.width * scale;
+          const drawH = entry.height * scale;
+          const drawX = marginX + (availW - drawW) / 2;
+          const drawY = marginBottom + (availH - drawH) / 2;
+
+          beginObj(imgObjId);
+          writeStr(`<< /Type /XObject /Subtype /Image /Width ${entry.width} /Height ${entry.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${entry.jpegBytes.length} >>\nstream\n`);
+          writeBytes(entry.jpegBytes);
+          writeStr('\nendstream');
+          endObj();
+
+          let streamText = `q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm\n/Im1 Do\nQ\n`;
+          if (options.includePageNumbers) {
+            const label = `${i + 1} / ${totalPages}`;
+            const textX = Math.max(10, (pageW - label.length * 4.8) / 2);
+            streamText += `BT\n/F1 9 Tf\n0.42 0.42 0.42 rg\n${textX.toFixed(2)} 10 Td\n(${label}) Tj\nET\n`;
+          }
+          const streamBytes = encoder.encode(streamText);
+          beginObj(contentObjId);
+          writeStr(`<< /Length ${streamBytes.length} >>\nstream\n`);
+          writeBytes(streamBytes);
+          writeStr('endstream');
+          endObj();
+
+          beginObj(pageObjId);
+          writeStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /XObject << /Im1 ${imgObjId} 0 R >> /Font << /F1 3 0 R >> >> /Contents ${contentObjId} 0 R >>`);
+          endObj();
+        }
+
+        const xrefOffset = byteOffset;
+        writeStr(`xref\n0 ${totalObjects + 1}\n0000000000 65535 f \r\n`);
+        for (let id = 1; id <= totalObjects; id++) writeStr(`${String(offsets[id]).padStart(10, '0')} 00000 n \r\n`);
+        writeStr(`trailer\n<< /Size ${totalObjects + 1} /Root 1 0 R /Info 4 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+
+      async function generatePdfArtifact(forcedBaseName = null) {
+        const quality = parseFloat(el.pdfQuality.value) || 0.78;
+        const entries = [];
+        for (let i = 0; i < state.pages.length; i++) {
+          const page = state.pages[i];
+          const untouched = page.rotation === 0 && page.filter === 'original' && page.brightness === 0 && page.contrast === 0 && Math.abs(quality - 0.78) < 0.02;
+          if (untouched) {
+            entries.push({ width: page.width, height: page.height, jpegBytes: dataUrlToUint8Array(page.baseJpegDataUrl) });
+          } else {
+            const rendered = await renderPageToCanvas(page, 1600);
+            const jpegDataUrl = rendered.toDataURL('image/jpeg', quality);
+            const w = rendered.width, h = rendered.height;
+            releaseCanvas(rendered);
+            entries.push({ width: w, height: h, jpegBytes: dataUrlToUint8Array(jpegDataUrl) });
+          }
+        }
+        const rawName = (forcedBaseName || el.pdfFileName.value || 'document_scan').trim().replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, '_') || 'document_scan';
+        const fileName = `${rawName}.pdf`;
+        const blob = buildPdfBlob(entries, {
+          title: rawName, pageSize: el.pdfPageSize.value, orientation: el.pdfOrientation.value,
+          margin: el.pdfMargin.value, includePageNumbers: el.pdfPageNumbers.checked,
+        });
+        if (state.lastPdfUrl) URL.revokeObjectURL(state.lastPdfUrl);
+        state.lastPdfUrl = URL.createObjectURL(blob);
+        const kb = Math.round(blob.size / 1024);
+        const sizeStr = kb >= 1024 ? `${(kb / 1024).toFixed(2)} Mo` : `${kb} Ko`;
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+        return { blob, file, fileName, baseName: rawName, sizeStr, url: state.lastPdfUrl };
+      }
+
+      function triggerDownload(url, fileName) {
+        const a = document.createElement('a');
+        a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+
+      async function tryNativeFileShare(file, title, text) {
+        if (!navigator.share) return { status: 'unsupported' };
+        try {
+          if (navigator.canShare && !navigator.canShare({ files: [file] })) return { status: 'unsupported' };
+          await navigator.share({ files: [file], title, text });
+          return { status: 'shared' };
+        } catch (err) {
+          if (err && err.name === 'AbortError') return { status: 'cancelled' };
+          return { status: 'unsupported', error: err };
+        }
+      }
+
+      // ============================================================
+      // Send Lot to Google Drive via Google Apps Script (Session Secret)
+      // ============================================================
+      function isInvalidSecretError(message, httpStatus) {
+        if (httpStatus === 401 || httpStatus === 403) return true;
+        return /code\s*secret|secret.*invalide|invalide|non\s*autoris|unauthorized|forbidden/i.test(message || '');
+      }
+
+      async function sendLotToAppsScript(providedSecret = null) {
+        if (state.pages.length === 0 || state.busy || state.importing) return;
+
+        const { classe, evaluation, lot } = getCurrentClassLot();
+        if (!classe) {
+          el.lotClassSelect.classList.add('invalid');
+          el.lotClassSelect.focus();
+          showActionResult('error', 'Classe obligatoire', "Sélectionnez une classe dans « Réglages du lot » avant d'envoyer sur Google Drive.");
+          return;
+        }
+
+        const scriptUrl = (state.settings.appsScriptUrl || '').trim();
+        if (!scriptUrl) {
+          showActionResult('error', 'URL Google Apps Script manquante', "Renseignez votre URL Google Apps Script dans les Paramètres avant d'envoyer.", [
+            { label: 'Ouvrir les Paramètres', onClick: () => openSettingsModal('appsscript') },
+          ]);
+          openSettingsModal('appsscript');
+          return;
+        }
+
+        const secret = (providedSecret !== null ? String(providedSecret) : getSessionSecret()).trim();
+        if (!secret) {
+          openSecretModal();
+          return;
+        }
+
+        hideActionResult();
+        state.busy = true;
+        updateCountsAndButtons();
+        el.sendLotDriveLabel.textContent = `Envoi du Lot ${lot} (${classe})…`;
+        el.uploadStatusText.textContent = `Envoi du Lot ${lot} (${classe}) vers Google Drive…`;
+        el.uploadStatusBox.classList.remove('hidden');
+        await new Promise((r) => setTimeout(r, 30));
+
+        let promptSecretAgainMsg = '';
+
+        try {
+          const baseName = buildLotFileBaseName(classe, evaluation, lot);
+          const pdf = await generatePdfArtifact(baseName);
+          const pdfBase64 = await blobToPureBase64(pdf.blob);
+
+          const response = await fetch(scriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ secret, classe, evaluation, lot, fileName: pdf.fileName, pdfBase64 }),
+          });
+
+          const rawText = await response.text();
+          let data = null;
+          try { data = JSON.parse(rawText); } catch {
+            throw new Error(`Réponse inattendue du serveur (HTTP ${response.status}) : ${rawText.slice(0, 160) || 'vide'}`);
+          }
+
+          if (!response.ok || !data || data.ok !== true) {
+            const errMsg = (data && (data.error || data.message)) || `Erreur serveur (HTTP ${response.status})`;
+            const err = new Error(errMsg);
+            err.httpStatus = response.status;
+            throw err;
+          }
+
+          setSessionSecret(secret);
+
+          state.pages = [];
+          state.classLots[classe].lot = lot + 1;
+          state.manualFileNameEdited = false;
+          persistClassLots();
+
+          const fileUrl = data.fileUrl || data.url || data.webViewLink || '';
+          addHistoryEntry({ classe, evaluation, lot, fileName: pdf.fileName, fileUrl });
+
+          syncLotUI();
+          renderPagesList();
+
+          showToast(`Lot ${lot} de ${classe} envoyé !`);
+          showActionResult(
+            'success',
+            `Lot ${lot} de ${classe} envoyé dans Google Drive !`,
+            `Fichier « ${pdf.fileName} » (${pdf.sizeStr}) enregistré. Le compteur est prêt pour le Lot ${lot + 1}.`,
+            [
+              fileUrl ? { label: 'Ouvrir le PDF dans Drive', href: fileUrl } : { label: 'Ouvrir mon dossier Drive', href: getDriveTargetUrl() },
+              { label: 'Voir l\'historique', onClick: () => navigateTo('history') },
+            ]
+          );
+        } catch (err) {
+          const exactErr = err && err.message ? err.message : String(err);
+          const badSecret = isInvalidSecretError(exactErr, err && err.httpStatus);
+          if (badSecret) {
+            setSessionSecret('');
+            promptSecretAgainMsg = exactErr;
+          }
+          showToast(badSecret ? exactErr : "Échec de l'envoi — photos conservées");
+          showActionResult(
+            'error',
+            badSecret ? 'Code secret invalide (vos photos sont conservées)' : "Échec de l'envoi vers Google Drive (vos photos sont conservées)",
+            exactErr,
+            [
+              badSecret
+                ? { label: 'Ressaisir le code secret', onClick: () => openSecretModal(exactErr) }
+                : { label: 'Vérifier les Paramètres', onClick: () => openSettingsModal('appsscript') },
+              { label: 'Télécharger le PDF en secours', onClick: () => runSecondaryDestination('local') },
+            ]
+          );
+        } finally {
+          state.busy = false;
+          el.uploadStatusBox.classList.add('hidden');
+          el.sendLotDriveLabel.textContent = 'Envoyer le lot sur Drive';
+          updateCountsAndButtons();
+        }
+
+        if (promptSecretAgainMsg) openSecretModal(promptSecretAgainMsg);
+      }
+
+      async function runSecondaryDestination(action) {
+        if (!state.pages.length || state.busy || state.importing) return;
+        state.busy = true;
+        updateCountsAndButtons();
+        const orig = el.generatePdfLabel.textContent;
+        el.generatePdfLabel.textContent = 'Génération du PDF…';
+        await new Promise((r) => setTimeout(r, 30));
+
+        try {
+          const pdf = await generatePdfArtifact();
+          if (action === 'preview') {
+            const win = window.open(pdf.url, '_blank', 'noopener');
+            showToast(win ? `Aperçu prêt (${pdf.sizeStr})` : 'Aperçu bloqué — utilisez Télécharger');
+            return;
+          }
+          if (action === 'local') {
+            if (state.settings.phoneAction === 'share_or_download') {
+              const res = await tryNativeFileShare(pdf.file, pdf.baseName, 'Lot PDF CamScan');
+              if (res.status === 'shared') { showToast(`PDF partagé (${pdf.sizeStr})`); return; }
+              if (res.status === 'cancelled') return;
+            }
+            triggerDownload(pdf.url, pdf.fileName);
+            showToast(`Téléchargé : ${pdf.fileName} (${pdf.sizeStr})`);
+            return;
+          }
+          if (action === 'native_share') {
+            const res = await tryNativeFileShare(pdf.file, pdf.baseName, state.settings.geminiPrompt || 'Document PDF');
+            if (res.status === 'shared') { showToast(`PDF partagé (${pdf.sizeStr})`); return; }
+            if (res.status === 'cancelled') { showToast('Partage annulé'); return; }
+            triggerDownload(pdf.url, pdf.fileName);
+            showActionResult('info', 'Partage mobile non disponible ici', `Le fichier ${pdf.fileName} (${pdf.sizeStr}) a été téléchargé directement.`, [
+              { label: 'Télécharger à nouveau', onClick: () => triggerDownload(pdf.url, pdf.fileName) },
+            ]);
+            return;
+          }
+          if (action === 'gemini') {
+            const prompt = (state.settings.geminiPrompt || '').trim();
+            let copied = false;
+            if (state.settings.geminiCopyPrompt && prompt) copied = await copyTextToClipboard(prompt);
+            if (state.settings.geminiMode !== 'download_open') {
+              const res = await tryNativeFileShare(pdf.file, pdf.baseName, prompt);
+              if (res.status === 'shared') { showToast(`Partagé (${pdf.sizeStr})`); return; }
+              if (res.status === 'cancelled') return;
+            }
+            triggerDownload(pdf.url, pdf.fileName);
+            if (state.settings.geminiMode !== 'native_only' && state.settings.geminiOpenTab) {
+              window.open('https://gemini.google.com/app', '_blank', 'noopener');
+            }
+            showToast(copied ? 'PDF téléchargé + prompt copié' : 'PDF téléchargé pour Gemini');
+            showActionResult('info', `Prêt pour Gemini : ${pdf.fileName} (${pdf.sizeStr})`, copied ? 'Le PDF est téléchargé et votre prompt a été copié.' : 'Le PDF est téléchargé.', [
+              { label: 'Ouvrir Gemini', href: 'https://gemini.google.com/app' },
+              prompt ? { label: 'Copier le prompt', onClick: async () => { await copyTextToClipboard(prompt); showToast('Prompt copié'); } } : null,
+            ].filter(Boolean));
+          }
+        } catch (err) {
+          showToast('Erreur lors de la création du PDF');
+          console.error(err);
+        } finally {
+          state.busy = false;
+          el.generatePdfLabel.textContent = orig;
+          applySettingsToMainUI();
+          updateCountsAndButtons();
+        }
+      }
+
+      // ============================================================
+      // Event Listeners
+      // ============================================================
+      el.brandHomeBtn.addEventListener('click', () => navigateTo('home'));
+      el.homeCardScan.addEventListener('click', () => navigateTo('scan'));
+      el.homeCardHistory.addEventListener('click', () => navigateTo('history'));
+      el.homeCardSettings.addEventListener('click', () => openSettingsModal('appsscript'));
+      el.homeResumeBtn.addEventListener('click', () => navigateTo('scan'));
+      el.backHomeFromScanBtn.addEventListener('click', () => navigateTo('home'));
+      el.backHomeFromHistoryBtn.addEventListener('click', () => navigateTo('home'));
+      document.querySelectorAll('.nav-tab').forEach((tab) => {
+        tab.addEventListener('click', () => navigateTo(tab.dataset.nav));
+      });
+
+      // Lot controls
+      el.lotClassSelect.addEventListener('change', () => {
+        state.settings.selectedClass = el.lotClassSelect.value;
+        state.manualFileNameEdited = false;
+        persistSettings();
+        syncLotUI();
+      });
+      el.lotEvalInput.addEventListener('input', () => {
+        const cls = el.lotClassSelect.value;
+        if (cls && state.classLots[cls]) { state.classLots[cls].evaluation = el.lotEvalInput.value; persistClassLots(); }
+        state.manualFileNameEdited = false;
+        syncLotUI();
+      });
+      el.lotMinusBtn.addEventListener('click', () => {
+        const cls = el.lotClassSelect.value;
+        if (!cls || !state.classLots[cls]) return;
+        state.classLots[cls].lot = Math.max(1, state.classLots[cls].lot - 1);
+        state.manualFileNameEdited = false; persistClassLots(); syncLotUI();
+      });
+      el.lotPlusBtn.addEventListener('click', () => {
+        const cls = el.lotClassSelect.value;
+        if (!cls || !state.classLots[cls]) return;
+        state.classLots[cls].lot += 1;
+        state.manualFileNameEdited = false; persistClassLots(); syncLotUI();
+      });
+      el.lotResetBtn.addEventListener('click', () => {
+        const cls = el.lotClassSelect.value;
+        if (!cls || !state.classLots[cls]) return;
+        state.classLots[cls].lot = 1;
+        state.manualFileNameEdited = false; persistClassLots(); syncLotUI();
+        el.lotEvalInput.focus();
+        showToast(`Compteur de ${cls} remis à Lot 1`);
+      });
+      el.pdfFileName.addEventListener('input', () => { state.manualFileNameEdited = true; });
+      el.scriptConfigBadgeBtn.addEventListener('click', () => openSettingsModal('appsscript'));
+
+      // Fullscreen Camera listeners
+      el.openFullscreenCamBtn.addEventListener('click', () => openFullscreenCamera());
+      el.closeFsCamBtn.addEventListener('click', closeFullscreenCamera);
+      el.fsDoneBtn.addEventListener('click', closeFullscreenCamera);
+      el.fsErrorCloseBtn.addEventListener('click', closeFullscreenCamera);
+      el.fsFallbackNativeBtn.addEventListener('click', () => { closeFullscreenCamera(); el.nativeCameraInput.click(); });
+      el.fsFallbackImportBtn.addEventListener('click', () => { closeFullscreenCamera(); el.fileUploadInput.click(); });
+      el.fsTorchBtn.addEventListener('click', toggleTorch);
+      el.toggleGridBtn.addEventListener('click', () => {
+        state.showGrid = !state.showGrid;
+        el.gridOverlay.classList.toggle('hidden', !state.showGrid);
+        el.toggleGridBtn.classList.toggle('active', state.showGrid);
+      });
+      el.switchCamBtn.addEventListener('click', () => {
+        if (state.devices.length > 1 && state.activeDeviceId) {
+          const idx = state.devices.findIndex((d) => d.deviceId === state.activeDeviceId);
+          openFullscreenCamera(state.devices[(idx + 1) % state.devices.length].deviceId);
+        } else {
+          state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+          openFullscreenCamera();
+        }
+      });
+      el.captureBtn.addEventListener('click', captureFromVideo);
+      el.fsUndoLastBtn.addEventListener('click', () => {
+        if (!state.pages.length) return;
+        state.pages.pop();
+        updateFullscreenCameraHUD();
+        updateCountsAndButtons();
+        showToast('Dernière photo retirée');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (el.fullscreenCameraModal.classList.contains('hidden')) return;
+        if (e.code === 'Escape') { closeFullscreenCamera(); return; }
+        if (e.code === 'Space' && state.stream) { e.preventDefault(); captureFromVideo(); }
+      });
+
+      // Import & Native Camera
+      el.idleNativeCamBtn.addEventListener('click', () => el.nativeCameraInput.click());
+      el.idleImportBtn.addEventListener('click', () => el.fileUploadInput.click());
+      el.closeImportErrorBtn.addEventListener('click', () => el.importErrorBox.classList.add('hidden'));
+      el.nativeCameraInput.addEventListener('change', async (e) => { await importImageFiles(e.target.files); e.target.value = ''; });
+      el.fileUploadInput.addEventListener('change', async (e) => { await importImageFiles(e.target.files); e.target.value = ''; });
+
+      [el.viewfinderDropZone, el.pagesContainer].forEach((zone) => {
+        zone.addEventListener('dragover', (e) => { if (state.draggedId) return; e.preventDefault(); zone.classList.add('drag-over-ring'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('drag-over-ring'));
+        zone.addEventListener('drop', async (e) => {
+          zone.classList.remove('drag-over-ring');
+          if (state.draggedId) return; e.preventDefault();
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) await importImageFiles(e.dataTransfer.files);
+        });
+      });
+
+      el.applyFilterAllBtn.addEventListener('click', async () => {
+        const f = el.captureFilterSelect.value;
+        for (const p of state.pages) { p.filter = f; p.thumbUrl = await generateThumbnail(p); }
+        renderPagesList();
+        showToast(`Filtre « ${FILTER_LABELS[f]} » appliqué à toutes les pages`);
+      });
+      el.clearAllBtn.addEventListener('click', () => {
+        if (state.settings.confirmClear && !window.confirm('Supprimer toutes les pages du lot ?')) return;
+        state.pages = []; renderPagesList(); renderHomeDashboard(); showToast('Lot vidé');
+      });
+      el.clearHistoryBtn.addEventListener('click', () => {
+        if (!window.confirm("Effacer l'historique des lots envoyés ?")) return;
+        state.history = []; persistHistory(); renderHistory(); renderHomeDashboard();
+      });
+
+      [el.pdfPageSize, el.pdfOrientation, el.pdfMargin, el.pdfQuality, el.pdfPageNumbers].forEach((ctrl) => {
+        ctrl.addEventListener('change', () => {
+          state.settings.pdfPageSize = el.pdfPageSize.value;
+          state.settings.pdfOrientation = el.pdfOrientation.value;
+          state.settings.pdfMargin = el.pdfMargin.value;
+          state.settings.pdfQuality = el.pdfQuality.value;
+          state.settings.pdfPageNumbers = el.pdfPageNumbers.checked;
+          persistSettings(); updateCountsAndButtons();
+        });
+      });
+
+      el.headerSendBtn.addEventListener('click', () => sendLotToAppsScript());
+      el.sendLotDriveBtn.addEventListener('click', () => sendLotToAppsScript());
+      el.generatePdfBtn.addEventListener('click', () => runSecondaryDestination('local'));
+      el.previewPdfBtn.addEventListener('click', () => runSecondaryDestination('preview'));
+      el.shareGeminiBtn.addEventListener('click', () => runSecondaryDestination('gemini'));
+      el.nativeShareBtn.addEventListener('click', () => runSecondaryDestination('native_share'));
+      el.closeResultBoxBtn.addEventListener('click', hideActionResult);
+
+      // Secret Modal
+      el.closeSecretBtn.addEventListener('click', closeSecretModal);
+      el.cancelSecretBtn.addEventListener('click', closeSecretModal);
+      el.secretModal.addEventListener('click', (e) => { if (e.target === el.secretModal) closeSecretModal(); });
+      el.secretPromptForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = el.secretPromptInput.value.trim();
+        if (!entered) {
+          el.secretPromptError.textContent = 'Veuillez saisir le code secret.';
+          el.secretPromptError.classList.remove('hidden');
+          el.secretPromptInput.focus();
+          return;
+        }
+        closeSecretModal();
+        sendLotToAppsScript(entered);
+      });
+
+      // Settings Modal
+      el.openSettingsBtn.addEventListener('click', () => openSettingsModal('appsscript'));
+      el.panelSettingsBtn.addEventListener('click', () => openSettingsModal('appsscript'));
+      el.closeSettingsBtn.addEventListener('click', closeSettingsModal);
+      el.cancelSettingsBtn.addEventListener('click', closeSettingsModal);
+      el.settingsModal.addEventListener('click', (e) => { if (e.target === el.settingsModal) closeSettingsModal(); });
+      el.settingsModal.querySelectorAll('[role="tab"]').forEach((btn) => {
+        btn.addEventListener('click', () => switchSettingsTab(btn.dataset.tab));
+      });
+      el.cfgGeminiPreset.addEventListener('change', (e) => { if (GEMINI_PRESETS[e.target.value]) el.cfgGeminiPrompt.value = GEMINI_PRESETS[e.target.value]; });
+      el.cfgGeminiPrompt.addEventListener('input', () => {
+        const val = el.cfgGeminiPrompt.value.trim();
+        const match = Object.entries(GEMINI_PRESETS).find(([, txt]) => txt === val);
+        el.cfgGeminiPreset.value = match ? match[0] : 'custom';
+      });
+      el.saveSettingsBtn.addEventListener('click', () => {
+        state.settings.appsScriptUrl = el.cfgAppsScriptUrl.value.trim() || DEFAULT_APPS_SCRIPT_URL;
+        setSessionSecret(el.cfgAppsScriptSecret.value.trim());
+        state.settings.phoneAction = el.cfgPhoneAction.value;
+        state.settings.confirmClear = el.cfgConfirmClear.checked;
+        state.settings.geminiMode = el.cfgGeminiMode.value;
+        state.settings.geminiPreset = el.cfgGeminiPreset.value;
+        state.settings.geminiPrompt = el.cfgGeminiPrompt.value.trim();
+        state.settings.geminiCopyPrompt = el.cfgGeminiCopyPrompt.checked;
+        state.settings.geminiOpenTab = el.cfgGeminiOpenTab.checked;
+        state.settings.driveFolderInput = el.cfgDriveFolder.value.trim();
+        persistSettings(); applySettingsToMainUI(); closeSettingsModal();
+        showToast('Paramètres enregistrés');
+      });
+      el.resetSettingsBtn.addEventListener('click', () => {
+        const keepClass = state.settings.selectedClass;
+        state.settings = { ...DEFAULT_SETTINGS, selectedClass: keepClass };
+        setSessionSecret('');
+        persistSettings(); applySettingsToMainUI(); openSettingsModal('appsscript');
+        showToast('Paramètres réinitialisés');
+      });
+
+      // Editor Modal
+      el.editorFilter.addEventListener('change', (e) => { if (!state.editorDraft) return; state.editorDraft.filter = e.target.value; drawEditorPreview(); });
+      el.editorBrightness.addEventListener('input', (e) => { if (!state.editorDraft) return; state.editorDraft.brightness = parseInt(e.target.value, 10) || 0; syncEditorControls(); drawEditorPreview(); });
+      el.editorContrast.addEventListener('input', (e) => { if (!state.editorDraft) return; state.editorDraft.contrast = parseInt(e.target.value, 10) || 0; syncEditorControls(); drawEditorPreview(); });
+      el.editorRotateLeft.addEventListener('click', () => { if (!state.editorDraft) return; state.editorDraft.rotation = (state.editorDraft.rotation + 270) % 360; drawEditorPreview(); });
+      el.editorRotateRight.addEventListener('click', () => { if (!state.editorDraft) return; state.editorDraft.rotation = (state.editorDraft.rotation + 90) % 360; drawEditorPreview(); });
+      el.editorResetBtn.addEventListener('click', () => {
+        if (!state.editorDraft) return;
+        state.editorDraft.rotation = 0; state.editorDraft.filter = 'original'; state.editorDraft.brightness = 0; state.editorDraft.contrast = 0;
+        syncEditorControls(); drawEditorPreview();
+      });
+      el.editorCancelBtn.addEventListener('click', closeEditor);
+      el.closeEditorBtn.addEventListener('click', closeEditor);
+      el.editorModal.addEventListener('click', (e) => { if (e.target === el.editorModal) closeEditor(); });
+      el.editorSaveBtn.addEventListener('click', async () => {
+        const page = state.pages.find((p) => p.id === state.editingPageId);
+        if (page && state.editorDraft) {
+          Object.assign(page, { rotation: state.editorDraft.rotation, filter: state.editorDraft.filter, brightness: state.editorDraft.brightness, contrast: state.editorDraft.contrast });
+          page.thumbUrl = await generateThumbnail(page);
+          renderPagesList(); showToast('Modifications enregistrées');
+        }
+        closeEditor();
+      });
+
+      // PWA Install & Service Worker
+      let deferredInstallPrompt = null;
+      const installAppBtn = document.getElementById('installAppBtn');
+      const installModal = document.getElementById('installModal');
+      const closeInstallBtn = document.getElementById('closeInstallBtn');
+      const okInstallBtn = document.getElementById('okInstallBtn');
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone && installAppBtn) installAppBtn.classList.add('hidden');
+      window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; if (installAppBtn) installAppBtn.classList.remove('hidden'); });
+      window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; if (installAppBtn) installAppBtn.classList.add('hidden'); showToast("CamScan PDF installé sur votre écran d'accueil"); });
+      if (installAppBtn) {
+        installAppBtn.addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            try { await deferredInstallPrompt.userChoice; } catch {}
+            deferredInstallPrompt = null;
+          } else if (installModal) {
+            installModal.classList.remove('hidden');
+          }
+        });
+      }
+      const hideInstallModal = () => installModal && installModal.classList.add('hidden');
+      if (closeInstallBtn) closeInstallBtn.addEventListener('click', hideInstallModal);
+      if (okInstallBtn) okInstallBtn.addEventListener('click', hideInstallModal);
+      if (installModal) installModal.addEventListener('click', (e) => { if (e.target === installModal) hideInstallModal(); });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+      }
+
+      window.addEventListener('beforeunload', () => stopCameraStream());
+
+      // Initialize on Home screen
+      applySettingsToMainUI();
+      renderPagesList();
+      renderHistory();
+      navigateTo('home');
+    })();
+  </script>
+</body>
+</html>
