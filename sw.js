@@ -1,4 +1,4 @@
-const CACHE_NAME = 'camscan-pdf-v6';
+const CACHE_NAME = 'camscan-pdf-v7';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
